@@ -89,9 +89,9 @@ textarea.t{width:100%;font:500 16px/1.75 "Zen Kaku Gothic New",sans-serif;paddin
 .txt .u{text-decoration:underline 3px var(--mc);text-underline-offset:3px}
 .txt .pv{background:color-mix(in srgb,var(--mc) 72%,transparent)}
 .txt span[data-tag]{position:relative}
-.txt span[data-tag]::before{content:attr(data-tag);position:absolute;writing-mode:horizontal-tb;font:700 10px/1 "Zen Kaku Gothic New",sans-serif;white-space:nowrap;pointer-events:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:1px 3px}
-.vt span[data-tag]::before{top:-1.15em;left:50%;transform:translateX(-50%)}
-.ht span[data-tag]::before{top:-.9em;left:0}
+.txt span[data-tag]::before{content:attr(data-tag);position:absolute;z-index:2;font:700 9.5px/1.1 "Zen Kaku Gothic New",sans-serif;letter-spacing:0;white-space:nowrap;pointer-events:none;color:var(--ink);background:color-mix(in srgb,var(--paper) 88%,transparent);border-radius:3px}
+.vt span[data-tag]::before{writing-mode:vertical-rl;left:calc(100% + 1px);top:0;padding:2px 0;border-top:3px solid var(--mc)}
+.ht span[data-tag]::before{writing-mode:horizontal-tb;top:-.95em;left:0;padding:0 3px;border-left:3px solid var(--mc)}
 .knob{position:fixed;z-index:8;width:44px;height:44px;margin:-22px 0 0 -22px;touch-action:none;display:grid;place-items:center;cursor:grab}
 .knob::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--shu);box-shadow:0 0 0 3px var(--paper),0 2px 6px #0005}
 .pop{position:fixed;z-index:9;display:flex;gap:2px;background:var(--ink);border-radius:10px;padding:4px;box-shadow:0 8px 22px -8px #0009}
@@ -232,6 +232,8 @@ const mcol=m=>{const p=m.uid&&MEMBERS.find(x=>x.id===m.uid);return(p&&p.col)||m.
 const isQ1=m=>m.to==='q1';
 const mine=m=>VIEW==='q1'?isQ1(m):!isQ1(m);   /* いまの問いの線か */
 const mtag=m=>typeof m.to==='number'?OPT[m.to]:'';
+/* 線の頭に出す小さな札：名前（問2で選んだ記号） */
+const tagOf=m=>{const n=[...who(m)].slice(0,5).join(''),o=mtag(m);return n+(o?'・'+o:'')};
 const who=m=>{const p=m.uid&&MEMBERS.find(x=>x.id===m.uid);return(p&&p.name)||m.by||''};
 const clip=(s,n)=>{s=String(s).replace(/\n/g,'');return s.length>n?s.slice(0,n)+'…':s};
 let SP=[],SEL=null,PV=null,KD=null;
@@ -262,7 +264,7 @@ function paint(){
   const ms=marksNow().filter(m=>m.src===RS);
   [...ms.filter(mine),...ms.filter(m=>!mine(m))].forEach(m=>{const p=locate(m);if(!p)return;const k=mine(m)?'m':'u',c=mcol(m);
     for(let i=p[0];i<=p[1];i++)if(!kd[i]){kd[i]=k;col[i]=c}
-    const tg=mine(m)?mtag(m):'';if(tg){const j=SP[p[0]]?p[0]:SP.findIndex((x,ix)=>ix>=p[0]&&x);if(j>=0&&!(tags[j]||'').includes(tg))tags[j]=(tags[j]?tags[j]+'・':'')+tg}});
+    const tg=tagOf(m);if(tg){const j=SP[p[0]]?p[0]:SP.findIndex((x,ix)=>ix>=p[0]&&x);if(j>=0&&!(tags[j]||'').split('／').includes(tg))tags[j]=(tags[j]?tags[j]+'／':'')+tg}});
   const r=PV||(SEL&&[SEL.a,SEL.b]),pc=SEL&&SEL.id?(mcol(MARKS.find(m=>m.id===SEL.id)||{})):myCol();
   SP.forEach((s,i)=>{if(!s)return;let k=kd[i],c=col[i];
     if(r&&i>=r[0]&&i<=r[1]){k='pv';c=pc}
@@ -357,10 +359,17 @@ function start(msg=''){VIEW='start';if(SESS&&SESS.col)PICK=SESS.col;
    <label class="f">名前<input class="t" id="s-name" autocomplete="name" placeholder="自分の名前" value="${esc(SESS&&SESS.name||'')}"></label>
    ${ROLE==='host'?`<label class="f">班<select class="t" id="s-han"><option value="">選ぶ</option>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option>${n}</option>`).join('')}</select></label>`
    :`<label class="f">部屋のコード（6文字）<input class="t" id="s-code" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="例：K7QH2M" style="letter-spacing:.2em;text-transform:uppercase"></label>`}</div>
-   <div class="sub" style="margin-top:14px"><span>自分の線の色（班の人と違う色を選ぼう）</span></div><div class="colp" id="s-col">${colPick(PICK,[],'pick')}</div>
+   <div class="sub" style="margin-top:14px"><span>自分の線の色${ROLE==='guest'?'（コードを入れると、班の人がもう使っている色は選べなくなります）':''}</span></div><div class="colp" id="s-col">${colPick(PICK,[],'pick')}</div>
    <div class="row" style="margin-top:14px"><button class="main" data-act="${ROLE==='host'?'create':'join'}" ${UID?'':'disabled'}>${ROLE==='host'?'部屋をつくる':'部屋に入る'}</button>${UID?'':'<span class="hint" style="margin:0">接続しています…</span>'}</div>
    <p class="msg ${msg?'err':''}" id="s-msg">${esc(msg)}</p></div>`}
 const colPick=(cur,taken,act)=>COLS.map(([n,c])=>{const t=taken.find(x=>x.col===c);return`<button style="--c:${c}" class="${cur===c?'on':''}" data-act="${act}" data-c="${c}" title="${n}${t?'（'+esc(t.name)+'さんが使用中）':''}" aria-label="${n}"${t?' disabled':''}></button>`}).join('');
+/* ゲスト：コードを入れたら、その部屋で使われている色を選べなくする */
+let TAKEN=[];
+async function guestCols(code){TAKEN=[];
+  if(code.length===6&&fs){try{const q=await fs.collection('rooms').doc(code).collection('members').get();TAKEN=q.docs.filter(d=>d.id!==UID).map(d=>({name:d.data().name,col:d.data().col}))}catch(e){}}
+  if(TAKEN.some(t=>t.col===PICK)){const f=COLS.find(([,c])=>!TAKEN.some(t=>t.col===c));if(f)PICK=f[1]}
+  const el=document.getElementById('s-col');if(el)el.innerHTML=colPick(PICK,TAKEN,'pick')}
+document.addEventListener('input',e=>{if(e.target.id==='s-code')guestCols(e.target.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''))});
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from(crypto.getRandomValues(new Uint32Array(6)),n=>ABC[n%ABC.length]).join('');
 async function create(btn){const name=document.getElementById('s-name').value.trim(),han=document.getElementById('s-han').value,m=document.getElementById('s-msg');
@@ -390,7 +399,8 @@ function listen(){unsub.forEach(f=>f());unsub=[];
     if(VIEW==='q1'||VIEW==='q2'){paint();evidence();if(SEL&&SEL.id&&!MARKS.some(m=>m.id===SEL.id)){SEL=null;renderSel()}else if(SEL&&SEL.id){const m=MARKS.find(x=>x.id===SEL.id);if(m.to!==SEL.to){SEL.to=m.to;renderSel()}}}}));
   unsub.push(roomRef().collection('members').onSnapshot(q=>{MEMBERS=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));
     const me=MEMBERS.find(m=>m.id===UID);
-    if(me&&!me.col){const c=(COLS.find(([,c])=>!MEMBERS.some(m=>m.col===c))||COLS[0])[1];setCol(c)}else if(me&&me.col!==SESS.col){SESS.col=me.col;saveSess()}
+    const clash=me&&me.col&&MEMBERS.some(m=>m.id!==UID&&m.col===me.col&&(m.at||0)<(me.at||0));
+    if(me&&(!me.col||clash)){const c=(COLS.find(([,c])=>!MEMBERS.some(m=>m.id!==UID&&m.col===c))||COLS[0])[1];setCol(c);if(clash)toast('同じ色の人がいたので、線の色を変えました')}else if(me&&me.col!==SESS.col){SESS.col=me.col;saveSess()}
     memUi();if(VIEW==='q1'||VIEW==='q2'){paint();evidence();const h=document.getElementById('how');if(h)h.innerHTML=howText()}}));
   fs.collection('users').doc(UID).get().then(s=>{if(s.exists){const d=s.data();if(d.code===SESS.code||!d.code)ME=Object.assign(blankMe(),d,{marks:d.marks||[]})}
     /* 以前の版で自分だけに保存していた問1の線を、部屋に移す */
