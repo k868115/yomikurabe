@@ -21,12 +21,13 @@
 --aiw:light-dark(#e6eef9,#1b2a40);--shuw:light-dark(#fbe7e2,#3a1f1a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 button:focus-visible,select:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,30px) max(3vw,14px) 56px}
+.wrap{max-width:1400px;margin:0 auto;padding:clamp(16px,3vw,30px) max(3vw,14px) 56px}
 h1{font:800 clamp(30px,5.4vw,48px)/1.08 "Shippori Mincho",serif;margin:0 0 8px;text-wrap:balance}
 h2{font:700 21px/1.35 "Shippori Mincho",serif;margin:0 0 10px}
 .lead{color:var(--mute);margin:0 0 16px;max-width:42em}
@@ -60,35 +61,41 @@ input.t,select.t{min-height:46px;font-size:16px;padding:0 12px;border:1.5px soli
 textarea.t{width:100%;font:500 16px/1.75 "Zen Kaku Gothic New",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);resize:vertical}
 .t:focus{outline:3px solid var(--ai);outline-offset:1px}
 </style>
+<div class="knob" id="kA" hidden aria-label="始めの位置"></div><div class="knob" id="kB" hidden aria-label="終わりの位置"></div><div class="pop" id="pop" hidden></div>
 <div class="wrap" id="app"><h1>三人の筆者で、選択肢問題をつくる</h1><p class="lead">読み込んでいます…</p></div>
 
 <style>
 /* 作業画面 */
-.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
-.play>.rd{position:sticky;top:10px}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;align-items:start}
+.play>.rd{position:sticky;top:8px}
 @media(max-width:920px){.play{grid-template-columns:minmax(0,1fr)}.play>.rd{position:static;order:-1}}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .tab{min-height:40px;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:0 14px;font-size:14px}
 .tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tab.v{margin-left:auto}
-.tgt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute);margin-bottom:8px}
+.tgt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute);margin-bottom:6px}
 .chip{min-height:36px;min-width:40px;border:2px solid var(--c);background:var(--paper);color:var(--c);border-radius:8px;font:700 16px "Shippori Mincho",serif;padding:0 10px}
 .chip.on{background:var(--c);color:#fff}
-.how{font-size:14px;line-height:1.6;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--aiw);min-height:calc(3.2em + 16px);display:flex;align-items:center}
-.how.pend{background:var(--shuw)}
-.txt{font:500 clamp(17px,2.2vw,19px)/2.1 "Shippori Mincho",serif;letter-spacing:.03em;padding:18px 16px;-webkit-user-select:none;user-select:none;scrollbar-width:thin}
-.txt.vt{writing-mode:vertical-rl;width:100%;height:min(64vh,580px);overflow-x:auto;overflow-y:hidden;line-height:2.2}
+.how{font-size:13px;line-height:1.55;margin:0 0 6px;color:var(--mute)}
+.txt{font:500 20px/2.05 "Shippori Mincho",serif;letter-spacing:.03em;padding:20px 18px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:text;scrollbar-width:thin}
+.txt.vt{writing-mode:vertical-rl;width:100%;height:clamp(440px,calc(100svh - 150px),860px);overflow-x:auto;overflow-y:hidden}
 .rd .sheet{overflow:hidden}
-.txt.ht{max-height:min(64vh,620px);overflow-y:auto}
+.txt.ht{height:clamp(440px,calc(100svh - 150px),860px);overflow-y:auto;line-height:1.95}
+@media(max-width:920px){.txt.vt,.txt.ht{height:min(62svh,560px)}}
 .txt p{margin:0;text-indent:1em}
 .txt .ttl2{text-indent:0;font-weight:700;color:var(--mute);margin-bottom:.6em}
-.c{cursor:pointer;border-radius:3px}
-.c:hover{background:var(--aiw)}
-.vt .m{background:linear-gradient(to left,var(--mc) 0 .16em,transparent .16em)}
-.ht .m{background:linear-gradient(to top,var(--mc) 0 .16em,transparent .16em)}
-.c.pend{outline:2px dashed var(--shu);outline-offset:1px;background:var(--shuw)}
-.c.pv{background:color-mix(in srgb,var(--pc) 22%,transparent)}
-.tg{font:700 .62em "Zen Kaku Gothic New",sans-serif;color:var(--mc);margin:0 .1em}
+.txt span[data-i]{border-radius:2px}
+.txt .m{background:color-mix(in srgb,var(--mc) 24%,transparent)}
+.txt .pv{background:color-mix(in srgb,var(--mc) 48%,transparent)}
+.txt span[data-tag]{position:relative}
+.txt span[data-tag]::before{content:attr(data-tag);position:absolute;writing-mode:horizontal-tb;font:700 10px/1 "Zen Kaku Gothic New",sans-serif;color:var(--mc);white-space:nowrap;pointer-events:none}
+.vt span[data-tag]::before{top:-1.15em;left:50%;transform:translateX(-50%)}
+.ht span[data-tag]::before{top:-.9em;left:0}
+.knob{position:fixed;z-index:8;width:44px;height:44px;margin:-22px 0 0 -22px;touch-action:none;display:grid;place-items:center;cursor:grab}
+.knob::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--shu);box-shadow:0 0 0 3px var(--paper),0 2px 6px #0005}
+.pop{position:fixed;z-index:9;display:flex;gap:2px;background:var(--ink);border-radius:10px;padding:4px;box-shadow:0 8px 22px -8px #0009}
+.pop button{border:0;background:none;color:var(--bg);min-height:40px;padding:0 12px;font-size:14px;border-radius:7px;white-space:nowrap}
+.pop button.ok{background:var(--shu);color:#fff;font-weight:700}
 .empty{padding:28px 18px;color:var(--mute);text-align:center}
 </style>
 
@@ -200,63 +207,117 @@ function flushAll(){Object.keys(pend).forEach(flushOne)}
 /* 自分の問1（本人だけ） */
 let meT=0;function saveMe(){clearTimeout(meT);meT=setTimeout(()=>{if(UID)fs.collection('users').doc(UID).set(JSON.parse(JSON.stringify(Object.assign({},ME,{name:SESS?SESS.name:'',code:SESS?SESS.code:'',at:Date.now()})))).catch(()=>{})},700)}
 
-/* ---------- 傍線 ---------- */
+/* ---------- 傍線（なぞって引く） ---------- */
 const body=k=>(TX[k]&&TX[k].body)||'';
 function locate(m){const b=body(m.src);if(!b)return null;if(b.slice(m.s,m.e+1)===m.q)return[m.s,m.e];const i=b.indexOf(m.q);return i>=0?[i,i+m.q.length-1]:null}
 const marksNow=()=>VIEW==='q1'?ME.marks:VIEW==='q2'?MARKS:[];
 const mcol=m=>m.to==='q1'?Q1C:OC[m.to];
-const mtag=m=>m.to==='q1'?'問1':OPT[m.to];
+const mtag=m=>m.to==='q1'?'':OPT[m.to];
 const tgtCol=()=>TGT==='q1'?Q1C:OC[TGT];
+const clip=(s,n)=>{s=String(s).replace(/\n/g,'');return s.length>n?s.slice(0,n)+'…':s};
+let SP=[],SEL=null,PV=null,KD=null;
+const kA=document.getElementById('kA'),kB=document.getElementById('kB'),pop=document.getElementById('pop');
+function howText(){return `なぞると線を引く範囲を選べます（タッチ操作は長押ししてからなぞる）。朱の丸で範囲を調整し、「線を引く」で決定。引いた線をタップすると、直したり消したりできます。${VIEW==='q2'?`いまは <b style="color:${tgtCol()}">${OPT[TGT]}</b> の根拠として引きます（班の全員に見えます）。`:'問1の線は自分だけに見えます。'}`}
 function reader(){
   const rd=document.getElementById('rd');if(!rd)return;
-  const old=rd.querySelector('.txt'),keep=old?{l:old.scrollLeft,t:old.scrollTop,k:old.dataset.k}:null;
-  const b=body(RS),src=SK[RS];
+  const old=document.getElementById('txt'),keep=old?{l:old.scrollLeft,t:old.scrollTop,k:old.dataset.k,v:old.classList.contains('vt')}:null;
+  SEL=null;PV=null;renderSel();
   let tg='';
   if(VIEW==='q2')tg=`<div class="tgt">線の色（どの選択肢の根拠か）：${OPT.map((o,i)=>`<button class="chip${TGT===i?' on':''}" style="--c:${OC[i]}" data-act="tgt" data-i="${i}">${o}</button>`).join('')}</div>`;
-  const how=`<p class="how${PEND!=null?' pend':''}" id="how">${howText()}</p>`;
-  let txt;
-  if(!b)txt=`<div class="txt ${VERT?'vt':'ht'}"><div class="empty">${esc(src.no)}の本文が${txLoaded?'まだ登録されていません。先生が登録するまで待ってください。':'読み込み中です…'}</div></div>`;
-  else{
-    const cov=new Array(b.length).fill(null),starts={};
-    marksNow().filter(m=>m.src===RS).forEach(m=>{const p=locate(m);if(!p)return;for(let i=p[0];i<=p[1];i++)if(!cov[i])cov[i]=m;(starts[p[0]]=starts[p[0]]||[]).push(m)});
-    let h=`<p class="ttl2">${esc(src.no)}　${esc(TX[RS].title||src.def)}</p><p>`;
-    for(let i=0;i<b.length;i++){const ch=b[i];
-      if(ch==='\n'){h+='</p><p>';continue}
-      if(starts[i])h+=starts[i].map(m=>`<span class="tg" style="--mc:${mcol(m)}">${mtag(m)}</span>`).join('');
-      const m=cov[i];h+=`<span class="c${m?' m':''}${PEND===i?' pend':''}" data-i="${i}"${m?` style="--mc:${mcol(m)}"`:''}>${esc(ch)}</span>`}
-    txt=`<div class="txt ${VERT?'vt':'ht'}" data-k="${RS}">${h}</p></div>`}
-  rd.innerHTML=`<div class="tabs">${SRC.map(s=>`<button class="tab${s.k===RS?' on':''}" data-act="src" data-k="${s.k}">${s.no} ${s.n}</button>`).join('')}<button class="tab v" data-act="vert">${VERT?'横書きにする':'縦書きにする'}</button></div>${tg}${how}<div class="sheet">${txt}</div>`;
-  const nt=rd.querySelector('.txt');if(keep&&keep.k===RS){nt.scrollLeft=keep.l;nt.scrollTop=keep.t}}
-function howText(){return PEND!=null?`<span>線の<b>終わり</b>の文字をタップしてください。始めの文字をもう一度タップすると取り消します。</span>`
-  :`<span>線の<b>始め</b>の文字をタップ → <b>終わり</b>の文字をタップ。${VIEW==='q2'?`いまは <b style="color:${tgtCol()}">${OPT[TGT]}</b> の根拠として引きます（班の全員に見えます）。`:'問1の根拠として引きます（自分だけに見えます）。'}引いた線をタップすると消せます。</span>`}
-/* 一回目のタップでは本文を描き直さない（位置がずれないように） */
-let PV=[];
-function clearPv(){PV.forEach(e=>e.classList.remove('pv'));PV=[]}
-function setPend(i){const rd=document.getElementById('rd');if(!rd)return;
-  rd.querySelectorAll('.c.pend').forEach(e=>e.classList.remove('pend'));clearPv();PEND=i;
-  if(i!=null){const el=rd.querySelector(`.c[data-i="${i}"]`);if(el){el.classList.add('pend');el.style.setProperty('--pc',tgtCol())}}
-  const h=document.getElementById('how');if(h){h.innerHTML=howText();h.classList.toggle('pend',i!=null)}}
-function preview(j){clearPv();if(PEND==null)return;const rd=document.getElementById('rd'),a=Math.min(PEND,j),b=Math.max(PEND,j);if(b-a>299)return;
-  for(let k=a;k<=b;k++){const el=rd.querySelector(`.c[data-i="${k}"]`);if(el){el.classList.add('pv');el.style.setProperty('--pc',tgtCol());PV.push(el)}}}
-function tapChar(i){
-  const b=body(RS);
-  if(PEND==null){
-    const hit=marksNow().filter(m=>m.src===RS).filter(m=>{const p=locate(m);return p&&i>=p[0]&&i<=p[1]});
-    if(hit.length)return askRemove(hit,i);
-    return setPend(i)}
-  if(PEND===i)return setPend(null);
-  const s=Math.min(PEND,i),e=Math.max(PEND,i);PEND=null;
-  if(e-s>299){toast('線が長すぎます。根拠になる部分だけに引こう（300字まで）。');return reader()}
-  const m={src:RS,s,e,q:b.slice(s,e+1),to:TGT};
-  if(TGT==='q1'){m.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);ME.marks.push(m);saveMe();reader();evidence()}
-  else{reader();roomRef().collection('marks').add(Object.assign(m,{by:SESS.name,at:Date.now()})).catch(()=>toast('線を保存できませんでした。'))}}
+  rd.innerHTML=`<div class="tabs">${SRC.map(s=>`<button class="tab${s.k===RS?' on':''}" data-act="src" data-k="${s.k}">${s.no} ${s.n}</button>`).join('')}<button class="tab v" data-act="vert">${VERT?'横書きにする':'縦書きにする'}</button></div>${tg}<p class="how" id="how">${howText()}</p><div class="sheet"><div class="txt ${VERT?'vt':'ht'}" id="txt" data-k="${RS}"></div></div>`;
+  buildText();
+  const nt=document.getElementById('txt');if(keep&&keep.k===RS&&keep.v===VERT){nt.scrollLeft=keep.l;nt.scrollTop=keep.t}}
+function buildText(){
+  const t=document.getElementById('txt'),b=body(RS),src=SK[RS];
+  if(!b){t.innerHTML=`<div class="empty">${esc(src.no)}の本文が${txLoaded?'まだ登録されていません。先生が登録するまで待ってください。':'読み込み中です…'}</div>`;SP=[];return}
+  /* 段落の頭の空白は表示しない（字下げは1字だけ） */
+  let h=`<p class="ttl2">${esc(src.no)}　${esc(TX[RS].title||src.def)}</p><p>`,lead=true;
+  for(let i=0;i<b.length;i++){const ch=b[i];
+    if(ch==='\n'){h+='</p><p>';lead=true;continue}
+    if(lead&&/[ \t　]/.test(ch))continue;lead=false;
+    h+=`<span data-i="${i}">${esc(ch)}</span>`}
+  t.innerHTML=h+'</p>';SP=new Array(b.length).fill(null);
+  t.querySelectorAll('span[data-i]').forEach(s=>{SP[+s.dataset.i]=s;s._k=''});
+  t.onscroll=placeSel;bindDrag(t);paint()}
+function paint(){
+  if(!SP.length)return;
+  const col=new Array(SP.length).fill(null),tags={};
+  marksNow().filter(m=>m.src===RS).forEach(m=>{const p=locate(m);if(!p)return;for(let i=p[0];i<=p[1];i++)if(!col[i])col[i]=mcol(m);
+    const tg=mtag(m);if(tg){const k=SP[p[0]]?p[0]:SP.findIndex((x,ix)=>ix>=p[0]&&x);if(k>=0)tags[k]=(tags[k]?tags[k]+'・':'')+tg}});
+  const r=PV||(SEL&&[SEL.a,SEL.b]),pc=SEL&&SEL.to!=null?(SEL.to==='q1'?Q1C:OC[SEL.to]):tgtCol();
+  SP.forEach((s,i)=>{if(!s)return;let k='',c=col[i];
+    if(r&&i>=r[0]&&i<=r[1]){k='pv';c=pc}else if(c)k='m';
+    const key=k+'|'+(c||'')+'|'+(tags[i]||'');
+    if(s._k!==key){s._k=key;s.className=k;if(c)s.style.setProperty('--mc',c);else s.style.removeProperty('--mc');if(tags[i])s.dataset.tag=tags[i];else delete s.dataset.tag}})}
+function idxAt(x,y){for(const el of document.elementsFromPoint(x,y)){if(el.matches&&el.matches('#txt span[data-i]'))return +el.dataset.i}return -1}
+function hitMark(i){return marksNow().filter(m=>m.src===RS).find(m=>{const p=locate(m);return p&&i>=p[0]&&i<=p[1]})}
+function bindDrag(t){
+  let st=-1,moved=false,id=null,lx=0,ly=0,sx=0,sy=0,raf=0,last=-1,on=false,tm=0,mouse=false;
+  const reset=()=>{clearTimeout(tm);on=false;st=-1;id=null};
+  const begin=()=>{on=true;PV=[st,st];paint();try{t.setPointerCapture(id)}catch(x){}pop.hidden=true};
+  t.addEventListener('touchmove',e=>{if(on)e.preventDefault()},{passive:false});
+  t.oncontextmenu=e=>e.preventDefault();
+  t.onpointerdown=e=>{if(id!==null)return;const i=idxAt(e.clientX,e.clientY);if(i<0)return;
+    st=i;last=i;moved=false;on=false;id=e.pointerId;sx=lx=e.clientX;sy=ly=e.clientY;mouse=e.pointerType==='mouse';
+    if(mouse){e.preventDefault();begin()}else{clearTimeout(tm);tm=setTimeout(()=>{if(id!==null)begin()},380)}};
+  t.onpointermove=e=>{if(e.pointerId!==id)return;lx=e.clientX;ly=e.clientY;
+    if(!on){if(Math.hypot(lx-sx,ly-sy)>10)reset();return}
+    if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(!on)return;const r=t.getBoundingClientRect(),E=36;
+      if(VERT){if(lx<r.left+E)t.scrollLeft-=14;else if(lx>r.right-E)t.scrollLeft+=14}else{if(ly<r.top+E)t.scrollTop-=14;else if(ly>r.bottom-E)t.scrollTop+=14}
+      const i=idxAt(lx,ly);if(i>=0&&i!==last){last=i;if(i!==st)moved=true;PV=[Math.min(st,i),Math.max(st,i)];paint()}})};
+  t.onpointerup=e=>{if(e.pointerId!==id)return;try{t.releasePointerCapture(id)}catch(x){}
+    const r=PV,m=hitMark(st);PV=null;
+    if(on&&moved&&r)SEL={a:r[0],b:r[1],id:null,to:TGT,oa:r[0],ob:r[1]};
+    else if(m){const p=locate(m);SEL={a:p[0],b:p[1],id:m.id,to:m.to,oa:p[0],ob:p[1]}}
+    else if(on&&!mouse)SEL={a:st,b:st,id:null,to:TGT,oa:st,ob:st};
+    else SEL=null;
+    reset();paint();renderSel()};
+  t.onpointercancel=e=>{if(e.pointerId!==id)return;PV=null;reset();paint()}}
+function addMark(a,b,to){const q=body(RS).slice(a,b+1),m={src:RS,s:a,e:b,q,to};
+  if(to==='q1'){m.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);ME.marks.push(m);saveMe();paint();evidence()}
+  else roomRef().collection('marks').add(Object.assign(m,{by:SESS.name,at:Date.now()})).catch(()=>toast('線を保存できませんでした。'))}
 function removeMark(id){
-  if(VIEW==='q1'){ME.marks=ME.marks.filter(m=>m.id!==id);saveMe();reader();evidence()}
+  if(VIEW==='q1'){ME.marks=ME.marks.filter(m=>m.id!==id);saveMe();paint();evidence()}
   else roomRef().collection('marks').doc(id).delete().catch(()=>toast('線を消せませんでした。'))}
-function askRemove(hit,i){
-  modal(`<h3>この線を消しますか？</h3>${hit.map(m=>`<div class="box" style="--c:${mcol(m)};margin-bottom:8px"><div class="bh"><span class="lbl" style="font-size:18px">${mtag(m)}</span><span style="flex:1">「${esc(clip(m.q,60))}」${m.by?`<small style="display:block;color:var(--mute)">${esc(m.by)}さんが引いた線</small>`:''}</span><button class="ghost" data-act="rm" data-id="${esc(m.id)}">消す</button></div></div>`).join('')}
-  <div class="row" style="justify-content:flex-end"><button class="ghost" data-act="close">やめる</button><button class="main" data-act="newfrom" data-i="${i}">消さずに、ここから新しく線を引く</button></div>`)}
-const clip=(s,n)=>{s=String(s).replace(/\n/g,'');return s.length>n?s.slice(0,n)+'…':s};
+function commit(){const {a,b,id,to}=SEL;
+  if(b-a>299){toast('線が長すぎます。根拠になる部分だけに引こう（300字まで）。');return}
+  if(id)removeMark(id);addMark(a,b,to);const ed=!!id;SEL=null;paint();renderSel();toast(ed?'線を直しました':'線を引きました')}
+function renderSel(){
+  if(!SEL){kA.hidden=kB.hidden=pop.hidden=true;return}
+  const edit=!!SEL.id,changed=SEL.a!==SEL.oa||SEL.b!==SEL.ob;
+  pop.innerHTML=edit?`${changed?'<button class="ok" id="p-ok">この範囲に直す</button>':''}<button id="p-rm">消す</button><button id="p-x">閉じる</button>`
+    :`<button class="ok" id="p-ok">線を引く</button><button id="p-x">やめる</button>`;
+  const ok=pop.querySelector('#p-ok');if(ok)ok.onclick=commit;
+  pop.querySelector('#p-x').onclick=()=>{SEL=null;paint();renderSel()};
+  const rm=pop.querySelector('#p-rm');if(rm)rm.onclick=()=>{removeMark(SEL.id);SEL=null;paint();renderSel();toast('線を消しました')};
+  kA.hidden=kB.hidden=false;pop.hidden=!!KD;placeSel()}
+function placeSel(){
+  if(!SEL||!SP.length)return;
+  const t=document.getElementById('txt');if(!t||!SP[SEL.a]||!SP[SEL.b])return;const tr=t.getBoundingClientRect();
+  const ra=SP[SEL.a].getBoundingClientRect(),rb=SP[SEL.b].getBoundingClientRect();
+  const inside=r=>r.right>tr.left&&r.left<tr.right&&r.bottom>tr.top&&r.top<tr.bottom;
+  const put=(k,x,y,show)=>{k.style.left=x+'px';k.style.top=y+'px';k.style.visibility=show?'visible':'hidden'};
+  if(VERT){put(kA,ra.left+ra.width/2,ra.top-11,inside(ra));put(kB,rb.left+rb.width/2,rb.bottom+11,inside(rb))}
+  else{put(kA,ra.left-4,ra.bottom+12,inside(ra));put(kB,rb.right+4,rb.bottom+12,inside(rb))}
+  if(pop.hidden)return;
+  const w=pop.offsetWidth,h=pop.offsetHeight,vw=innerWidth,vh=innerHeight;let x,y;
+  const top=Math.min(ra.top,rb.top),bot=Math.max(ra.bottom,rb.bottom),lft=Math.min(ra.left,rb.left);
+  if(VERT){x=ra.right+16;if(x+w>vw-8||x+w>tr.right)x=lft-16-w;y=ra.top}
+  else{x=ra.left;y=top-h-14;if(y<tr.top)y=bot+34}
+  x=Math.max(8,Math.min(vw-w-8,x));y=Math.max(Math.max(8,tr.top),Math.min(Math.min(vh,tr.bottom)-h-8,y));
+  pop.style.left=x+'px';pop.style.top=y+'px';pop.style.visibility=(inside(ra)||inside(rb))?'visible':'hidden'}
+addEventListener('resize',placeSel);addEventListener('scroll',placeSel,{passive:true});
+[[kA,'a'],[kB,'b']].forEach(([k,w])=>{let off=null,raf=0,lx=0,ly=0;
+  k.onpointerdown=e=>{if(!SEL)return;e.preventDefault();e.stopPropagation();k.setPointerCapture(e.pointerId);
+    const r=SP[SEL[w]].getBoundingClientRect();off={x:e.clientX-(r.left+r.width/2),y:e.clientY-(r.top+r.height/2)};KD=w;pop.hidden=true};
+  k.onpointermove=e=>{if(!off)return;lx=e.clientX-off.x;ly=e.clientY-off.y;
+    if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(!off||!SEL)return;const t=document.getElementById('txt'),tr=t.getBoundingClientRect(),E=30;
+      if(VERT){if(lx<tr.left+E)t.scrollLeft-=12;else if(lx>tr.right-E)t.scrollLeft+=12}else{if(ly<tr.top+E)t.scrollTop-=12;else if(ly>tr.bottom-E)t.scrollTop+=12}
+      const i=idxAt(lx,ly);if(i<0)return;
+      if(w==='a'){if(i<=SEL.b&&i!==SEL.a){SEL.a=i;paint();placeSel()}}else{if(i>=SEL.a&&i!==SEL.b){SEL.b=i;paint();placeSel()}}})};
+  const up=e=>{if(!off)return;off=null;KD=null;try{k.releasePointerCapture(e.pointerId)}catch(x){}renderSel()};
+  k.onpointerup=up;k.onpointercancel=up});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SEL){SEL=null;paint();renderSel()}});
 
 /* ---------- 最初の画面：ホストかゲストか ---------- */
 function start(msg=''){VIEW='start';
@@ -293,7 +354,7 @@ async function enter(s){SESS=s;try{localStorage.setItem(SKEY,JSON.stringify(SESS
 function leave(){flushAll();unsub.forEach(f=>f());unsub=[];SESS=null;ROOM=null;MARKS=[];MEMBERS=[];ME=blankMe();try{localStorage.removeItem(SKEY)}catch(e){}start()}
 function listen(){unsub.forEach(f=>f());unsub=[];
   unsub.push(roomRef().onSnapshot(s=>{if(!s.exists){toast('部屋が見つかりません。');return leave()}ROOM=s.data();syncRoom()},()=>toast('部屋の読み込みに失敗しました。')));
-  unsub.push(roomRef().collection('marks').onSnapshot(q=>{MARKS=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));if(VIEW==='q2'){reader();evidence()}}));
+  unsub.push(roomRef().collection('marks').onSnapshot(q=>{MARKS=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));if(VIEW==='q2'){paint();evidence();if(SEL&&SEL.id&&!MARKS.some(m=>m.id===SEL.id)){SEL=null;renderSel()}}}));
   unsub.push(roomRef().collection('members').onSnapshot(q=>{MEMBERS=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));memUi()}));
   fs.collection('users').doc(UID).get().then(s=>{if(s.exists){const d=s.data();if(d.code===SESS.code||!d.code)ME=Object.assign(blankMe(),d,{marks:d.marks||[]})}if(VIEW==='q1')q1()}).catch(()=>{})}
 function memUi(){document.querySelectorAll('.mem').forEach(u=>u.innerHTML=MEMBERS.map(m=>`<li class="${m.id===UID?'me':''}">${esc(m.name)}${m.role==='host'?'（ホスト）':''}</li>`).join(''))}
@@ -404,7 +465,7 @@ function admin(msg=''){VIEW='admin';const u=auth&&auth.currentUser,isT=u&&u.emai
 async function glogin(){try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());admin()}
   catch(e){admin(e&&e.code==='auth/unauthorized-domain'?'このURLはまだFirebaseに登録されていません。Firebaseの「承認済みドメイン」にこのサイトのドメインを追加してください。':'ログインできませんでした。もう一度お試しください。')}}
 async function saveTexts(btn){const m=document.getElementById('t-msg'),out={at:Date.now()};
-  SRC.forEach(s=>out[s.k]={title:document.getElementById('tt-'+s.k).value.trim(),body:document.getElementById('tb-'+s.k).value.replace(/\r/g,'').replace(/\n{2,}/g,'\n').trim()});
+  SRC.forEach(s=>out[s.k]={title:document.getElementById('tt-'+s.k).value.trim(),body:document.getElementById('tb-'+s.k).value.replace(/\r/g,'').replace(/^[ \t\u3000]+/gm,'').replace(/\n{2,}/g,'\n').trim()});
   btn.disabled=true;
   try{await fs.collection('texts').doc('main').set(out);TX=out;m.textContent='登録しました。生徒の画面にも表示されます。';m.className='msg ok'}
   catch(e){m.textContent='登録できませんでした。先生のアカウントでログインしているか確かめてください。';m.className='msg err'}
@@ -425,18 +486,16 @@ function tipsModal(){modal(`<h3>引っかけの工夫</h3>
   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="main" data-act="close">閉じる</button></div>`)}
 
 /* ---------- 操作 ---------- */
-function go(v){flushAll();({home,q1,q2}[v]||home)();window.scrollTo(0,0)}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-act],.c');if(!el)return;
-  if(el.classList.contains('c')&&!el.dataset.act)return tapChar(+el.dataset.i);
+function go(v){flushAll();SEL=null;renderSel();({home,q1,q2}[v]||home)();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act,i=+el.dataset.i;
   if(a==='go')go(el.dataset.v);
   else if(a==='role'){ROLE=el.dataset.v;start()}
   else if(a==='create')create(el);else if(a==='join')join(el);else if(a==='leave')leave();
-  else if(a==='src'){RS=el.dataset.k;PEND=null;reader();if(innerWidth<=920)document.getElementById('rd').scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='src'){RS=el.dataset.k;reader();if(innerWidth<=920)document.getElementById('rd').scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='vert'){VERT=!VERT;try{localStorage.setItem(VKEY,VERT?'1':'0')}catch(e){}reader()}
-  else if(a==='tgt'){TGT=i;PEND=null;document.querySelectorAll('[id^=op-]').forEach((b,k)=>b.classList.toggle('act',k===i));reader();if(el.classList.contains('drawbtn')&&innerWidth<=920)document.getElementById('rd').scrollIntoView({behavior:'smooth',block:'start'})}
-  else if(a==='rm'){closeM();removeMark(el.dataset.id)}
-  else if(a==='newfrom'){closeM();setPend(i)}
+  else if(a==='tgt'){TGT=i;document.querySelectorAll('[id^=op-]').forEach((b,k)=>b.classList.toggle('act',k===i));document.querySelectorAll('.chip').forEach((b,k)=>b.classList.toggle('on',k===i));const hw=document.getElementById('how');if(hw)hw.innerHTML=howText();SEL=null;paint();renderSel();if(el.classList.contains('drawbtn')&&innerWidth<=920)document.getElementById('rd').scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='rm'){removeMark(el.dataset.id);SEL=null;renderSel()}
   else if(a==='close')closeM();
   else if(a==='q1ans'){ME.q1[el.dataset.k].ans=el.dataset.v;saveMe();el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))}
   else if(a==='root'){ME.q1.root=el.dataset.v;saveMe();el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))}
@@ -452,7 +511,6 @@ document.addEventListener('input',e=>{const t=e.target,f=t.dataset&&t.dataset.f;
     if(f==='ot'){const c=document.getElementById('oc-'+i);c.textContent=t.value.length+' / 100字';c.classList.toggle('over',t.value.length>100)}check()}});
 document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&(t.dataset.f==='ot'||t.dataset.f==='intent')){const k=`o${t.dataset.i}.${t.dataset.f==='ot'?'t':'intent'}`;if(k in pend){clearTimeout(timers[k]);flushOne(k)}}});
 window.addEventListener('pagehide',flushAll);
-document.addEventListener('mouseover',e=>{if(PEND==null)return;const c=e.target.closest&&e.target.closest('#rd .c');if(c)preview(+c.dataset.i)});
 
 /* コピー＆ペーストは生徒の入力欄では使えない（本文の登録画面は可） */
 let toT=0;function toast(t){let d=document.getElementById('toast');if(!d){d=document.createElement('div');d.id='toast';d.className='toast';document.body.appendChild(d)}d.textContent=t;d.classList.add('show');clearTimeout(toT);toT=setTimeout(()=>d.classList.remove('show'),2400)}
