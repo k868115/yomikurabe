@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三人の筆者で選択肢問題をつくる</title>
+<meta name="claude:search" content="現代文の読み比べ授業で使う作問アプリ。三つの評論文の本文に傍線を引きながら、場面ごとに四択の選択肢問題（ダミー選択肢つき）と作問者の意図を書き、配付用の問題用紙と提出用のPDFを作る。和紙の白に墨・朱・藍、明朝体の本文を縦書きで読むノートのような画面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 先生の朱ペンのように、きびきびと手順を示す。
+   IDEA: 三冊の資料に色ペンで傍線を引き、その線から四択の選択肢をこしらえる作問ノート。
+   PICTURE: 縦書きの本文シートと、ア〜エの選択肢カード。傍線の色とカードの色がつながる。
+   COLOUR and TYPE: 和紙の白・墨・朱（ア）・藍（イ）・緑（ウ）・金茶（エ）・紫（問1）。本文は明朝、操作はゴシック。
+   LAYOUT: 広い画面は右に本文・左に作業、狭い画面は本文→作業の縦積み。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f2ec,#141518);--paper:light-dark(#fffefb,#1d1f24);--ink:light-dark(#1b1b1f,#ecebe6);
+--mute:light-dark(#6b6a66,#9a998f);--line:light-dark(#dcd8cc,#33363d);
+--shu:light-dark(#d23a1e,#ff6a4a);--ai:light-dark(#1f4f8f,#86b4f2);--midori:light-dark(#2f7d4f,#6fcf97);--kin:light-dark(#9a6a00,#e8b54a);--mura:light-dark(#6b4fa0,#b9a0ee);
+--aiw:light-dark(#e6eef9,#1b2a40);--shuw:light-dark(#fbe7e2,#3a1f1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,30px) max(3vw,14px) 56px}
+h1{font:800 clamp(30px,5.4vw,48px)/1.08 "Shippori Mincho",serif;margin:0 0 8px;text-wrap:balance}
+h2{font:700 21px/1.35 "Shippori Mincho",serif;margin:0 0 10px}
+.lead{color:var(--mute);margin:0 0 16px;max-width:42em}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 0 var(--line),0 10px 30px -18px #0004}
+.pad{padding:clamp(14px,2.4vw,22px)}
+.main{min-height:46px;border:0;border-radius:10px;background:var(--shu);color:#fff;font-weight:700;padding:0 20px}
+.main:disabled{opacity:.5;cursor:default}
+.ghost{min-height:44px;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:0 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hint{font-size:14px;color:var(--mute);margin:0 0 8px}
+.msg{font-size:14px;margin:8px 0 0;min-height:1.4em}.msg.err{color:var(--shu)}.msg.ok{color:var(--ai)}
+</style>
+</head>
+<body>
+<style>
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar .ttl{font:700 19px "Shippori Mincho",serif;flex:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:18px 0}
+.card{text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:6px;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--shu)}
+.card .n{font:800 15px "Shippori Mincho",serif;color:var(--shu)}
+.card b{font:700 21px/1.35 "Shippori Mincho",serif}
+.card span{font-size:14px;color:var(--mute)}
+.card .st{color:var(--ai);font-weight:500}
+.src3{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0;padding:0;list-style:none}
+.src3 li{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px}
+.src3 li.no{color:var(--mute);border-style:dashed}
+.prof{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+input.t,select.t{min-height:46px;font-size:16px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+textarea.t{width:100%;font:500 16px/1.75 "Zen Kaku Gothic New",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);resize:vertical}
+.t:focus{outline:3px solid var(--ai);outline-offset:1px}
+</style>
+<div class="wrap" id="app"><h1>三人の筆者で、選択肢問題をつくる</h1><p class="lead">読み込んでいます…</p></div>
+
+<style>
+/* 作業画面 */
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
+.play>.rd{position:sticky;top:10px}
+@media(max-width:920px){.play{grid-template-columns:minmax(0,1fr)}.play>.rd{position:static;order:-1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tab{min-height:40px;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:0 14px;font-size:14px}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.v{margin-left:auto}
+.tgt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute);margin-bottom:8px}
+.chip{min-height:36px;min-width:40px;border:2px solid var(--c);background:var(--paper);color:var(--c);border-radius:8px;font:700 16px "Shippori Mincho",serif;padding:0 10px}
+.chip.on{background:var(--c);color:#fff}
+.how{font-size:14px;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--aiw)}
+.how.pend{background:var(--shuw)}
+.txt{font:500 clamp(17px,2.2vw,19px)/2.1 "Shippori Mincho",serif;letter-spacing:.03em;padding:18px 16px;-webkit-user-select:none;user-select:none;scrollbar-width:thin}
+.txt.vt{writing-mode:vertical-rl;height:min(64vh,580px);overflow-x:auto;overflow-y:hidden;line-height:2.2}
+.txt.ht{max-height:min(64vh,620px);overflow-y:auto}
+.txt p{margin:0;text-indent:1em}
+.txt .ttl2{text-indent:0;font-weight:700;color:var(--mute);margin-bottom:.6em}
+.c{cursor:pointer;border-radius:3px}
+.c:hover{background:var(--aiw)}
+.vt .m{background:linear-gradient(to left,var(--mc) 0 .16em,transparent .16em)}
+.ht .m{background:linear-gradient(to top,var(--mc) 0 .16em,transparent .16em)}
+.c.pend{outline:2px dashed var(--shu);outline-offset:1px;background:var(--shuw)}
+.tg{font:700 .62em "Zen Kaku Gothic New",sans-serif;color:var(--mc);margin:0 .1em}
+.empty{padding:28px 18px;color:var(--mute);text-align:center}
+</style>
+
+<style>
+/* 問1・問2のカード */
+.q{display:grid;gap:14px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
+.box.act{border:2px solid var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 14%,transparent)}
+.bh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.lbl{font:800 26px/1 "Shippori Mincho",serif;color:var(--c)}
+.bh .nm{font:700 18px "Shippori Mincho",serif;flex:1}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;border:1.5px solid var(--line);background:var(--paper);border-radius:8px;padding:0 12px;font-size:15px}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sub{font-size:13px;color:var(--mute);margin:10px 0 4px;display:flex;justify-content:space-between;gap:8px}
+.cnt.over{color:var(--shu);font-weight:700}
+.ev{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.ev li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;font:500 15px/1.6 "Shippori Mincho",serif;padding:6px 10px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 7%,transparent);border-radius:0 8px 8px 0}
+.ev li small{font:500 12px "Zen Kaku Gothic New";color:var(--mute);display:block}
+.ev li.warn small{color:var(--shu)}
+.ev button{border:0;background:none;color:var(--mute);min-height:32px;min-width:32px;font-size:18px}
+.ev .none{border:0;background:none;color:var(--mute);font:400 14px "Zen Kaku Gothic New";padding:0}
+.drawbtn{min-height:38px;border:1.5px dashed var(--c);background:var(--paper);color:var(--c);border-radius:8px;padding:0 12px;font-size:14px;font-weight:700}
+.scene{font:500 17px/1.8 "Shippori Mincho",serif;background:var(--shuw);border-radius:10px;padding:12px 14px;margin:10px 0 0}
+.mondai{font:500 16px/1.8 "Shippori Mincho",serif;border-left:4px solid var(--ink);padding:4px 12px;margin:0}
+.chk{display:grid;gap:4px;margin:0;padding:0;list-style:none;font-size:15px}
+.chk li::before{content:"□";margin-right:6px;color:var(--mute)}
+.chk li.ok{color:var(--ai)}.chk li.ok::before{content:"✓";color:var(--ai)}
+.chk li.ng::before{content:"！";color:var(--shu)}
+details.tips summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+.tt{width:100%;border-collapse:collapse;font-size:14px}
+.tt th,.tt td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tt th{color:var(--mute);font-weight:500}
+@media(max-width:600px){.tt thead{display:none}.tt tr{display:grid;padding-block:8px}.tt td{border:0;padding:2px 0}}
+.modal{position:fixed;inset:0;background:#0007;display:grid;place-items:center;padding:16px;z-index:20}
+.dlg{background:var(--paper);color:var(--ink);border-radius:16px;padding:22px;max-width:640px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 20px 50px -20px #000a}
+.dlg h3{font:700 20px "Shippori Mincho",serif;margin:0 0 10px;color:var(--shu)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:all .2s;z-index:30;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.tch textarea{min-height:220px}
+</style>
+<style>
+/* ホスト・ゲストと部屋 */
+.role{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:18px 0}
+.role .card.on{border:2px solid var(--shu)}
+.code{font:800 clamp(34px,7vw,54px)/1 "Shippori Mincho",serif;letter-spacing:.18em;color:var(--shu)}
+.roomhd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:600px){.roomhd{grid-template-columns:minmax(0,1fr)}}
+.mem{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0;padding:0;list-style:none}
+.mem li{background:var(--aiw);color:var(--ai);border-radius:999px;padding:2px 12px;font-size:14px}
+.mem li.me{background:var(--ai);color:#fff}
+.live{font-size:13px;color:var(--mute)}
+.live b{color:var(--midori)}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+{
+/* ---------- Firebase ---------- */
+const CFG={apiKey:"AIzaSyD1ekkooBdSbgJQmGZ0eLOwKCBn4ya1gQ0",authDomain:"yomikurabe-sakumon.firebaseapp.com",projectId:"yomikurabe-sakumon",storageBucket:"yomikurabe-sakumon.firebasestorage.app",messagingSenderId:"830232664724",appId:"1:830232664724:web:8ea1019a7b1647e62fb281"};
+const TEACHER='k868115@inokuchi-h.ed.jp';
+let fb=null,auth=null,fs=null;
+try{fb=firebase.initializeApp(CFG);auth=firebase.auth();fs=firebase.firestore()}catch(e){}
+
+/* ---------- 固定データ ---------- */
+const SRC=[{k:'yuasa',n:'湯浅',no:'資料①',def:'湯浅誠「貧困は自己責任なのか」'},{k:'soga',n:'曽我',no:'資料②',def:'曽我亨「自助努力を否定する社会」'},{k:'uchida',n:'内田',no:'資料③',def:'内田樹「解説『第三の共同体』について」'}];
+const SK=Object.fromEntries(SRC.map(s=>[s.k,s]));
+const OPT=['ア','イ','ウ','エ'],OC=['var(--shu)','var(--ai)','var(--midori)','var(--kin)'],Q1C='var(--mura)';
+const WHO=['湯浅','曽我','内田','ダミー'],WK={湯浅:'yuasa',曽我:'soga',内田:'uchida'};
+const TYPES=[['言い過ぎ','本文の主張を極端にする'],['主張の逆','本文と反対のことを言う'],['本文にない','本文で触れていない内容を入れる'],['混ぜ合わせ','二人の筆者の主張を、一つの文にくっつける']];
+const Q0='生活が苦しくなるのは、本人の努力不足によるところが大きい';
+const SCENES=['若者5人で家賃を割り勘しているシェアハウスで、一人が病気で働けなくなった。残りの4人は「払えないなら出て行ってもらうしかない」と話している。',
+'会社を辞めて起業したGさんが失敗し、借金を抱えた。ネットでは「自分で選んだのだから自己責任だ」と言われている。',
+'ある社長が、新入社員に「天は自ら助くる者を助く。甘えるな」と話した。',
+'町内会で、清掃活動に参加しない家庭には、祭りの屋台券を配らないという案が出た。',
+'ある若者が「払った分だけもらえる保証がないなら、年金は払いたくない」と言っている。',
+'外国から来て働くHさんは、職場で不当な扱いを受けても、どこに相談すればいいか分からない。周囲は「日本に来ると決めたのは本人だ」と言う。',
+'アルバイト先で困っている新人に、先輩が「自分で調べて自分で解決しろ」と言った。',
+'病気の治療費をクラウドファンディングで集めている人に、「人に頼るな」というコメントがついた。',
+'豪雨で家を失った人のうち、保険に入っていなかった人について、「備えなかったのは自己責任だ」という声が上がった。',
+'団地で一人暮らしの高齢者の見守り活動を始めようとしたら、「家族がいるはずだから、家族の責任だ」という反対が出た。'];
+const mondai=n=>`次のア〜エは、場面（${n||'　'}）について、湯浅・曽我・内田の三人の筆者が述べそうな考えである。それぞれ誰の考えか答えなさい。なお、ア〜エの中には、三人の誰の考えにも当てはまらないものが一つある。`;
+const EX={scene:'失業したKさんは、友人からお金を借りて生活をつないだ。それを知った知人は「人に借りるなんて情けない。自分で何とかすべきだった」と言った。',
+opts:[['今すぐにお返しができない人を助けるのは当然のことだ。Kさんの姿は、いつか同じ立場に立つかもしれない自分の姿でもあり、借りたことを責めるのは、助け合いを損得でしか見ていないからだ。','内田','「反対給付」を「お返し」、「等価交換」を「損得」に言い換えた。「贈与」「共同体」はあえて使わず、内田さんだと気づきにくくした。'],
+['〝溜め〟を持たない人は何も選べないのだから、借りたお金は返さなくてもよく、助けた側が負担を引き受けるべきだ。','ダミー','型は「言い過ぎ」。湯浅さんのキーワード「〝溜め〟」をわざと入れて、湯浅さんの考えに見せかけた。でも湯浅さんは「返さなくてよい」「助けた側が負担すべきだ」とまでは言っていない。'],
+['仕事を失っても、頼れる友人がいたことはKさんにまだ残っていた力であり、それがあったからこそ、生活を立て直す道を選ぶことができた。友人を頼るのは情けないことではない。','湯浅','「〝溜め〟」を「まだ残っていた力」、「選択肢」を「選ぶことができた」に言い換え、キーワードをあえて使わなかった。イに「〝溜め〟」があるので、解答者はイを湯浅さんだと思いやすい。'],
+['一人で何とかするのが正しいという考えこそ、ある時代に生まれたものにすぎない。人に助けを求めることは、関係をつくり、自分を取り戻す営みでもある。','曽我','「ガブラ」「自助努力」を使わず、「ある時代に生まれたもの」と言い換えた。「自分を取り戻す」は「主体性を回復する」の言い換え。']]};
+
+/* ---------- 状態 ---------- */
+const SKEY='yomikurabe-session-v2',VKEY='yomikurabe-vert';
+let SESS=null;try{SESS=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}
+let VERT=true;try{VERT=localStorage.getItem(VKEY)!=='0'}catch(e){}
+const blankOpt=()=>({t:'',who:'',type:'',intent:''});
+const blankMe=()=>({name:'',q1:{yuasa:{ans:'',why:''},soga:{ans:'',why:''},uchida:{ans:'',why:''},root:'',rootWhy:''},marks:[]});
+let UID=null,ROOM=null,MARKS=[],MEMBERS=[],ME=blankMe(),TX={},txLoaded=false,unsub=[];
+let VIEW='start',RS='yuasa',TGT='q1',PEND=null,ROLE='host';
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const opt=i=>Object.assign(blankOpt(),ROOM&&ROOM['o'+i]||{});
+const roomRef=()=>fs.collection('rooms').doc(SESS.code);
+
+/* 部屋への書き込み（項目ごと・少し待ってから） */
+const pend={},timers={};
+function put(path,val,delay=500){pend[path]=val;clearTimeout(timers[path]);timers[path]=setTimeout(()=>flushOne(path),delay)}
+function flushOne(path){if(!(path in pend)||!SESS)return;const v=pend[path];delete pend[path];
+  roomRef().update({[path]:v,at:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>toast('保存できませんでした。通信を確かめてください。'))}
+function flushAll(){Object.keys(pend).forEach(flushOne)}
+/* 自分の問1（本人だけ） */
+let meT=0;function saveMe(){clearTimeout(meT);meT=setTimeout(()=>{if(UID)fs.collection('users').doc(UID).set(JSON.parse(JSON.stringify(Object.assign({},ME,{name:SESS?SESS.name:'',code:SESS?SESS.code:'',at:Date.now()})))).catch(()=>{})},700)}
+
+/* ---------- 傍線 ---------- */
+const body=k=>(TX[k]&&TX[k].body)||'';
+function locate(m){const b=body(m.src);if(!b)return null;if(b.slice(m.s,m.e+1)===m.q)return[m.s,m.e];const i=b.indexOf(m.q);return i>=0?[i,i+m.q.length-1]:null}
+const marksNow=()=>VIEW==='q1'?ME.marks:VIEW==='q2'?MARKS:[];
+const mcol=m=>m.to==='q1'?Q1C:OC[m.to];
+const mtag=m=>m.to==='q1'?'問1':OPT[m.to];
+const tgtCol=()=>TGT==='q1'?Q1C:OC[TGT];
+function reader(){
+  const rd=document.getElementById('rd');if(!rd)return;
+  const old=rd.querySelector('.txt'),keep=old?{l:old.scrollLeft,t:old.scrollTop,k:old.dataset.k}:null;
+  const b=body(RS),src=SK[RS];
+  let tg='';
+  if(VIEW==='q2')tg=`<div class="tgt">線の色（どの選択肢の根拠か）：${OPT.map((o,i)=>`<button class="chip${TGT===i?' on':''}" style="--c:${OC[i]}" data-act="tgt" data-i="${i}">${o}</button>`).join('')}</div>`;
+  const how=PEND!=null?`<p class="how pend">線の<b>終わり</b>の文字をタップ（同じ文字をもう一度タップで取り消し）</p>`
+    :`<p class="how">線の<b>始め</b>の文字をタップ → <b>終わり</b>の文字をタップ。${VIEW==='q2'?`いまは <b style="color:${tgtCol()}">${OPT[TGT]}</b> の根拠として引きます（班の全員に見えます）。`:'問1の根拠として引きます（自分だけに見えます）。'}引いた線をタップすると消せます。</p>`;
+  let txt;
+  if(!b)txt=`<div class="txt ${VERT?'vt':'ht'}"><div class="empty">${esc(src.no)}の本文が${txLoaded?'まだ登録されていません。先生が登録するまで待ってください。':'読み込み中です…'}</div></div>`;
+  else{
+    const cov=new Array(b.length).fill(null),starts={};
+    marksNow().filter(m=>m.src===RS).forEach(m=>{const p=locate(m);if(!p)return;for(let i=p[0];i<=p[1];i++)if(!cov[i])cov[i]=m;(starts[p[0]]=starts[p[0]]||[]).push(m)});
+    let h=`<p class="ttl2">${esc(src.no)}　${esc(TX[RS].title||src.def)}</p><p>`;
+    for(let i=0;i<b.length;i++){const ch=b[i];
+      if(ch==='\n'){h+='</p><p>';continue}
+      if(starts[i])h+=starts[i].map(m=>`<span class="tg" style="--mc:${mcol(m)}">${mtag(m)}</span>`).join('');
+      const m=cov[i];h+=`<span class="c${m?' m':''}${PEND===i?' pend':''}" data-i="${i}"${m?` style="--mc:${mcol(m)}"`:''}>${esc(ch)}</span>`}
+    txt=`<div class="txt ${VERT?'vt':'ht'}" data-k="${RS}">${h}</p></div>`}
+  rd.innerHTML=`<div class="tabs">${SRC.map(s=>`<button class="tab${s.k===RS?' on':''}" data-act="src" data-k="${s.k}">${s.no} ${s.n}</button>`).join('')}<button class="tab v" data-act="vert">${VERT?'横書きにする':'縦書きにする'}</button></div>${tg}${how}<div class="sheet">${txt}</div>`;
+  const nt=rd.querySelector('.txt');if(keep&&keep.k===RS){nt.scrollLeft=keep.l;nt.scrollTop=keep.t}}
+function tapChar(i){
+  const b=body(RS);
+  if(PEND==null){
+    const hit=marksNow().filter(m=>m.src===RS).filter(m=>{const p=locate(m);return p&&i>=p[0]&&i<=p[1]});
+    if(hit.length)return askRemove(hit,i);
+    PEND=i;return reader()}
+  if(PEND===i){PEND=null;return reader()}
+  const s=Math.min(PEND,i),e=Math.max(PEND,i);PEND=null;
+  if(e-s>299){toast('線が長すぎます。根拠になる部分だけに引こう（300字まで）。');return reader()}
+  const m={src:RS,s,e,q:b.slice(s,e+1),to:TGT};
+  if(TGT==='q1'){m.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);ME.marks.push(m);saveMe();reader();evidence()}
+  else{reader();roomRef().collection('marks').add(Object.assign(m,{by:SESS.name,at:Date.now()})).catch(()=>toast('線を保存できませんでした。'))}}
+function removeMark(id){
+  if(VIEW==='q1'){ME.marks=ME.marks.filter(m=>m.id!==id);saveMe();reader();evidence()}
+  else roomRef().collection('marks').doc(id).delete().catch(()=>toast('線を消せませんでした。'))}
+function askRemove(hit,i){
+  modal(`<h3>この線を消しますか？</h3>${hit.map(m=>`<div class="box" style="--c:${mcol(m)};margin-bottom:8px"><div class="bh"><span class="lbl" style="font-size:18px">${mtag(m)}</span><span style="flex:1">「${esc(clip(m.q,60))}」${m.by?`<small style="display:block;color:var(--mute)">${esc(m.by)}さんが引いた線</small>`:''}</span><button class="ghost" data-act="rm" data-id="${esc(m.id)}">消す</button></div></div>`).join('')}
+  <div class="row" style="justify-content:flex-end"><button class="ghost" data-act="close">やめる</button><button class="main" data-act="newfrom" data-i="${i}">消さずに、ここから新しく線を引く</button></div>`)}
+const clip=(s,n)=>{s=String(s).replace(/\n/g,'');return s.length>n?s.slice(0,n)+'…':s};
+
+/* ---------- 最初の画面：ホストかゲストか ---------- */
+function start(msg=''){VIEW='start';
+  app.innerHTML=`<h1>三人の筆者で、選択肢問題をつくる</h1>
+  <p class="lead">班で一つの問題をいっしょにつくります。班の代表者が<b>ホスト</b>になって部屋をつくり、ほかの人は<b>ゲスト</b>としてホストのコードを入力して入ります。</p>
+  <div class="role"><button class="card${ROLE==='host'?' on':''}" data-act="role" data-v="host"><span class="n">班の代表者</span><b>ホスト（部屋をつくる）</b><span>部屋のコードが出るので、班のメンバーに伝えます。</span></button>
+  <button class="card${ROLE==='guest'?' on':''}" data-act="role" data-v="guest"><span class="n">班のメンバー</span><b>ゲスト（コードで入る）</b><span>ホストから聞いたコードを入力して、同じ部屋に入ります。</span></button></div>
+  <div class="sheet pad"><div class="prof">
+   <label class="f">名前<input class="t" id="s-name" autocomplete="name" placeholder="自分の名前" value="${esc(SESS&&SESS.name||'')}"></label>
+   ${ROLE==='host'?`<label class="f">班<select class="t" id="s-han"><option value="">選ぶ</option>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option>${n}</option>`).join('')}</select></label>`
+   :`<label class="f">部屋のコード（6文字）<input class="t" id="s-code" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="例：K7QH2M" style="letter-spacing:.2em;text-transform:uppercase"></label>`}</div>
+   <div class="row" style="margin-top:14px"><button class="main" data-act="${ROLE==='host'?'create':'join'}" ${UID?'':'disabled'}>${ROLE==='host'?'部屋をつくる':'部屋に入る'}</button>${UID?'':'<span class="hint" style="margin:0">接続しています…</span>'}</div>
+   <p class="msg ${msg?'err':''}" id="s-msg">${esc(msg)}</p></div>`}
+const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode=()=>Array.from(crypto.getRandomValues(new Uint32Array(6)),n=>ABC[n%ABC.length]).join('');
+async function create(btn){const name=document.getElementById('s-name').value.trim(),han=document.getElementById('s-han').value,m=document.getElementById('s-msg');
+  if(!name||!han){m.textContent='名前と班を入れてください。';m.className='msg err';return}
+  btn.disabled=true;m.textContent='部屋をつくっています…';m.className='msg';
+  try{let code='';for(let k=0;k<5;k++){code=newCode();const s=await fs.collection('rooms').doc(code).get();if(!s.exists)break}
+    const d={host:UID,han,scene:0,created:Date.now(),at:firebase.firestore.FieldValue.serverTimestamp()};OPT.forEach((_,i)=>d['o'+i]=blankOpt());
+    await fs.collection('rooms').doc(code).set(d);
+    await enter({code,name,role:'host'})}
+  catch(e){m.textContent='部屋をつくれませんでした。通信を確かめて、もう一度お試しください。';m.className='msg err';btn.disabled=false}}
+async function join(btn){const name=document.getElementById('s-name').value.trim(),code=document.getElementById('s-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),m=document.getElementById('s-msg');
+  if(!name||code.length!==6){m.textContent='名前と6文字のコードを入れてください。';m.className='msg err';return}
+  btn.disabled=true;m.textContent='部屋を探しています…';m.className='msg';
+  try{const s=await fs.collection('rooms').doc(code).get();
+    if(!s.exists){m.textContent='そのコードの部屋は見つかりません。ホストにコードを確かめてください。';m.className='msg err';btn.disabled=false;return}
+    await enter({code,name,role:'guest'})}
+  catch(e){m.textContent='部屋に入れませんでした。通信を確かめて、もう一度お試しください。';m.className='msg err';btn.disabled=false}}
+async function enter(s){SESS=s;try{localStorage.setItem(SKEY,JSON.stringify(SESS))}catch(e){}
+  await roomRef().collection('members').doc(UID).set({name:s.name,role:s.role,at:Date.now()});
+  listen();home()}
+function leave(){flushAll();unsub.forEach(f=>f());unsub=[];SESS=null;ROOM=null;MARKS=[];MEMBERS=[];ME=blankMe();try{localStorage.removeItem(SKEY)}catch(e){}start()}
+function listen(){unsub.forEach(f=>f());unsub=[];
+  unsub.push(roomRef().onSnapshot(s=>{if(!s.exists){toast('部屋が見つかりません。');return leave()}ROOM=s.data();syncRoom()},()=>toast('部屋の読み込みに失敗しました。')));
+  unsub.push(roomRef().collection('marks').onSnapshot(q=>{MARKS=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));if(VIEW==='q2'){reader();evidence()}}));
+  unsub.push(roomRef().collection('members').onSnapshot(q=>{MEMBERS=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));memUi()}));
+  fs.collection('users').doc(UID).get().then(s=>{if(s.exists){const d=s.data();if(d.code===SESS.code||!d.code)ME=Object.assign(blankMe(),d,{marks:d.marks||[]})}if(VIEW==='q1')q1()}).catch(()=>{})}
+function memUi(){document.querySelectorAll('.mem').forEach(u=>u.innerHTML=MEMBERS.map(m=>`<li class="${m.id===UID?'me':''}">${esc(m.name)}${m.role==='host'?'（ホスト）':''}</li>`).join(''))}
+
+/* ---------- ホーム ---------- */
+const han=()=>ROOM&&ROOM.han?`第${ROOM.han}班`:'';
+function home(){VIEW='home';PEND=null;
+  const q1n=SRC.filter(s=>ME.q1[s.k].ans&&ME.q1[s.k].why.trim()).length,q2n=OPT.filter((_,i)=>{const o=opt(i);return o.t.trim()&&o.who&&o.intent.trim()}).length;
+  app.innerHTML=`<h1>三人の筆者で、選択肢問題をつくる</h1>
+  <div class="sheet pad roomhd"><div><span class="hint" style="display:block;margin:0">${esc(han())}の部屋のコード</span><span class="code">${esc(SESS.code)}</span></div>
+   <div><p style="margin:0">${esc(SESS.name)}さん（${SESS.role==='host'?'ホスト':'ゲスト'}）</p><span class="live">班のメンバー：</span><ul class="mem"></ul>
+   <p class="hint" style="margin:8px 0 0">${SESS.role==='host'?'このコードを班のメンバーに伝えてください。':'ホストと同じ部屋に入っています。'}問2は班の全員で同時に書き込めます。</p></div></div>
+  <ul class="src3" style="margin-top:14px">${SRC.map(s=>`<li class="${body(s.k)?'':'no'}">${s.no}　${esc((TX[s.k]&&TX[s.k].title)||s.def)}${body(s.k)?'':'（未登録）'}</li>`).join('')}</ul>
+  <div class="cards">
+   <button class="card" data-act="go" data-v="q1"><span class="n">問1　一人で</span><b>三人の筆者は、問0に何と答えるか</b><span>「${Q0}」に三人が投票するとしたら？ 根拠に線を引いて答えよう。</span><span class="st" id="st-q1">${q1n} / 3人 記入済み${ME.q1.root?'・③ 記入済み':''}</span></button>
+   <button class="card" data-act="go" data-v="q2"><span class="n">問2　班で</span><b>場面から選択肢問題をつくろう</b><span>担当の場面について、三人の考え＋ダミーの四択と、作問者の意図をつくる。</span><span class="st" id="st-q2">${ROOM&&ROOM.scene?`場面${ROOM.scene}・`:''}選択肢 ${q2n} / 4 完成</span></button>
+  </div>
+  ${pdfBox()}
+  <p style="margin-top:18px"><button class="ghost" data-act="leave">この部屋を出る</button></p>`;
+  memUi()}
+function pdfBox(){return`<div class="sheet pad" style="margin-top:16px"><h2>PDFにする</h2>
+  <p class="hint">「問題用紙」は解き合いで配る一枚（答えは載りません）。「提出用」は、班の問題用紙・作問者の意図と、自分の問1をまとめたものです。</p>
+  <div class="row"><button class="main" data-act="pdf" data-k="sheet">問題用紙（配付用）</button><button class="main" style="background:var(--ink);color:var(--bg)" data-act="pdf" data-k="all">提出用PDF</button></div><p class="msg" id="p-msg"></p></div>`}
+function shell(title,work){app.innerHTML=`<div class="bar"><button class="ghost" data-act="go" data-v="home">← もどる</button><span class="ttl">${title}</span><span class="live">${esc(han())}　コード <b style="color:var(--shu)">${esc(SESS.code)}</b></span></div><div class="play"><div class="q" id="work">${work}</div><div class="rd" id="rd"></div></div>`;reader()}
+function evList(list){if(!list.length)return'<li class="none">まだ線を引いていません。</li>';
+  return list.map(m=>{const ok=locate(m);return`<li style="--c:${mcol(m)}" class="${ok?'':'warn'}"><span>「${esc(clip(m.q,90))}」<small>${SK[m.src].no} ${SK[m.src].n}${m.by?'・'+esc(m.by):''}${ok?'':'・本文が変わったため位置が見つかりません'}</small></span><button data-act="rm" data-id="${esc(m.id)}" aria-label="この線を消す">×</button></li>`}).join('')}
+
+/* ---------- 問1（一人ひとり） ---------- */
+function q1(){VIEW='q1';TGT='q1';PEND=null;
+  shell('問1　三人の筆者は、問0に何と答えるか',`
+  <div class="box"><p class="mondai">「${Q0}」</p><p class="hint" style="margin:10px 0 0">曽我さんと内田さんは、貧困について直接は書いていません。本文の考え方から「この筆者ならこう答えるはずだ」と推測しよう。根拠になる部分に、本文で<b style="color:var(--mura)">紫の線</b>を引こう。問1は自分だけの答えです。</p></div>
+  ${SRC.map(s=>{const a=ME.q1[s.k];return`<div class="box" style="--c:var(--mura)"><div class="bh"><span class="nm">${s.n}</span><button class="drawbtn" data-act="src" data-k="${s.k}">${s.no}を開く</button></div>
+   <div class="seg">${['そう思う','そう思わない'].map(v=>`<button class="${a.ans===v?'on':''}" data-act="q1ans" data-k="${s.k}" data-v="${v}">${v}</button>`).join('')}</div>
+   <div class="sub"><span>根拠（${s.no}に引いた線）</span></div><ul class="ev" id="ev-${s.k}"></ul>
+   <div class="sub"><span>理由（本文の言葉を一つ以上使って）</span><span class="cnt" id="c-${s.k}">${a.why.length}字</span></div>
+   <textarea class="t" rows="3" data-f="q1why" data-k="${s.k}" placeholder="${s.n}なら、なぜそう答えるか">${esc(a.why)}</textarea></div>`}).join('')}
+  <div class="box"><div class="bh"><span class="nm">③　いちばん根っこから否定しているのは誰？</span></div>
+   <div class="seg">${SRC.map(s=>`<button class="${ME.q1.root===s.n?'on':''}" data-act="root" data-v="${s.n}">${s.n}</button>`).join('')}</div>
+   <div class="sub"><span>理由</span></div><textarea class="t" rows="3" data-f="rootWhy" placeholder="なぜその筆者が、いちばん根っこから否定していると言えるか">${esc(ME.q1.rootWhy)}</textarea></div>`);
+  evidence()}
+
+/* ---------- 問2（班で同時編集） ---------- */
+function q2(){VIEW='q2';PEND=null;if(TGT==='q1')TGT=0;const sc=ROOM&&ROOM.scene||0;
+  shell('問2　場面から選択肢問題をつくろう',`
+  <div class="box"><div class="prof">
+   <label class="f">担当の場面<select class="t" id="f-scene"><option value="0">選ぶ</option>${SCENES.map((_,i)=>`<option value="${i+1}"${sc===i+1?' selected':''}>場面${i+1}</option>`).join('')}</select></label>
+   <div><span class="live">いっしょに書いている人：</span><ul class="mem"></ul></div></div>
+   <p class="scene" id="scene">${sc?esc(SCENES[sc-1]):'担当の場面を選ぶと、ここに表示されます。'}</p>
+   <div class="row" style="margin-top:12px"><button class="ghost" data-act="ex">作例を見る</button><button class="ghost" data-act="tips">引っかけの工夫とダミーの型</button></div></div>
+  <div class="box"><p class="mondai" id="mondai">${esc(mondai(sc))}</p></div>
+  ${OPT.map((_,i)=>{const o=opt(i);return`<div class="box${TGT===i?' act':''}" style="--c:${OC[i]}" id="op-${i}">
+   <div class="bh"><span class="lbl">${OPT[i]}</span><span class="nm"></span><button class="drawbtn" data-act="tgt" data-i="${i}">${OPT[i]}の根拠に線を引く</button></div>
+   <div class="sub"><span>選択肢（100字以内）</span><span class="cnt${o.t.length>100?' over':''}" id="oc-${i}">${o.t.length} / 100字</span></div>
+   <textarea class="t" rows="3" data-f="ot" data-i="${i}" placeholder="三人のうち誰かの考え、またはダミー">${esc(o.t)}</textarea>
+   <div class="sub"><span>答え</span></div>
+   <div class="seg" id="wh-${i}">${whoSeg(i)}</div>
+   <div id="ty-${i}">${typeSeg(i)}</div>
+   <div class="sub"><span>根拠にした本文（${OPT[i]}の色で引いた線）</span></div><ul class="ev" id="evo-${i}"></ul>
+   <div class="sub"><span>作問者の意図</span></div>
+   <textarea class="t" rows="3" data-f="intent" data-i="${i}" placeholder="${intentPh(o)}">${esc(o.intent)}</textarea></div>`}).join('')}
+  <div class="box"><h2>チェックしよう</h2><ul class="chk" id="chk"></ul></div>
+  ${pdfBox()}`);
+  memUi();const s=document.getElementById('f-scene');s.onchange=()=>{const v=+s.value;ROOM.scene=v;put('scene',v,0);sceneUi()};
+  evidence()}
+const whoSeg=i=>WHO.map(w=>`<button class="${opt(i).who===w?'on':''}" data-act="who" data-i="${i}" data-v="${w}">${w}</button>`).join('');
+const typeSeg=i=>opt(i).who!=='ダミー'?'':`<div class="sub"><span>ダミーの型</span></div><div class="seg">${TYPES.map(([t])=>`<button class="${opt(i).type===t?'on':''}" data-act="type" data-i="${i}" data-v="${t}">${t}</button>`).join('')}</div>`;
+const intentPh=o=>o.who==='ダミー'?'どの型で作ったか。なぜ三人の誰の考えでもないのか。どうやって引っかけようとしたか。':'根拠の本文を、選択肢ではどう言い換えたか。どうやって解答者を引っかけようとしたか。';
+function sceneUi(){const sc=ROOM&&ROOM.scene||0,s=document.getElementById('f-scene');if(s&&document.activeElement!==s)s.value=String(sc);
+  const p=document.getElementById('scene');if(p)p.textContent=sc?SCENES[sc-1]:'担当の場面を選ぶと、ここに表示されます。';
+  const m=document.getElementById('mondai');if(m)m.textContent=mondai(sc);check()}
+/* ほかの人の書き込みを画面に反映（自分が書いている欄はそのまま） */
+function syncRoom(){
+  if(VIEW==='home')return home();
+  if(VIEW!=='q2')return;sceneUi();
+  OPT.forEach((_,i)=>{const o=opt(i);
+    [['ot','t'],['intent','intent']].forEach(([f,k])=>{const el=document.querySelector(`textarea[data-f=${f}][data-i="${i}"]`);const path=`o${i}.${k}`;
+      if(el&&document.activeElement!==el&&!(path in pend)&&el.value!==o[k]){el.value=o[k];if(f==='ot'){const c=document.getElementById('oc-'+i);c.textContent=o.t.length+' / 100字';c.classList.toggle('over',o.t.length>100)}}});
+    const w=document.getElementById('wh-'+i);if(w)w.innerHTML=whoSeg(i);
+    const t=document.getElementById('ty-'+i);if(t)t.innerHTML=typeSeg(i);
+    const ia=document.querySelector(`textarea[data-f=intent][data-i="${i}"]`);if(ia)ia.placeholder=intentPh(o)});
+  check()}
+function evidence(){
+  if(VIEW==='q1')SRC.forEach(s=>{const u=document.getElementById('ev-'+s.k);if(u)u.innerHTML=evList(ME.marks.filter(m=>m.src===s.k))});
+  if(VIEW==='q2'){OPT.forEach((_,i)=>{const u=document.getElementById('evo-'+i);if(u)u.innerHTML=evList(MARKS.filter(m=>m.to===i))});check()}}
+function check(){const ul=document.getElementById('chk');if(!ul)return;const O=OPT.map((_,i)=>opt(i)),items=[];
+  items.push([!!(ROOM&&ROOM.scene),'担当の場面を選んだ']);
+  items.push([O.every(o=>o.t.trim()&&o.t.length<=100),'四つの選択肢が、どれも100字以内で書けている',O.some(o=>o.t.length>100)]);
+  const ws=O.map(o=>o.who);items.push([WHO.every(w=>ws.filter(x=>x===w).length===1),'答えが「湯浅・曽我・内田・ダミー」一つずつになっている',ws.every(Boolean)&&!WHO.every(w=>ws.includes(w))]);
+  const evOk=O.every((o,i)=>o.who==='ダミー'||!o.who?true:MARKS.some(m=>m.to===i&&m.src===WK[o.who]));
+  items.push([O.every(o=>o.who)&&evOk,'正解の三つの選択肢には、その筆者の本文に根拠の線がある']);
+  const d=O.find(o=>o.who==='ダミー');items.push([!!(d&&d.type),'ダミーの型を選んだ']);
+  items.push([O.every(o=>o.intent.trim()),'作問者の意図が四つとも書けている']);
+  items.push([ws.every(Boolean)&&ws.join()!=='湯浅,曽我,内田,ダミー','選択肢の順番が、筆者の順番（湯浅→曽我→内田）のままになっていない',ws.join()==='湯浅,曽我,内田,ダミー']);
+  ul.innerHTML=items.map(([ok,t,ng])=>`<li class="${ok?'ok':ng?'ng':''}">${t}</li>`).join('')}
+
+/* ---------- 本文の登録（先生だけ・URLの末尾に #admin） ---------- */
+function admin(msg=''){VIEW='admin';const u=auth&&auth.currentUser,isT=u&&u.email===TEACHER;
+  app.innerHTML=`<div class="bar"><span class="ttl">本文の登録（先生用）</span></div>
+  ${!isT?`<div class="sheet pad"><p>本文を登録できるのは、先生のGoogleアカウント（${esc(TEACHER)}）だけです。</p>${u&&u.email?`<p class="hint">いまは ${esc(u.email)} でログインしています。</p>`:''}
+   <button class="main" data-act="glogin">Googleでログイン</button><p class="msg err">${esc(msg)}</p></div>`
+  :`<div class="q tch">${SRC.map(s=>`<div class="box"><div class="bh"><span class="nm">${s.no}　${s.n}</span><span class="hint" id="tn-${s.k}">${body(s.k).length}字</span></div>
+   <label class="f">題名・出典<input class="t" id="tt-${s.k}" value="${esc((TX[s.k]&&TX[s.k].title)||s.def)}"></label>
+   <div class="sub"><span>本文（段落ごとに改行。抜粋する範囲だけを貼り付けてください）</span></div>
+   <textarea class="t" id="tb-${s.k}" spellcheck="false">${esc(body(s.k))}</textarea></div>`).join('')}
+   <div class="box"><p class="hint">登録した本文は、アプリを開いた生徒全員に表示されます。登録後に本文を直した場合、生徒が引いた線は同じ文字列を探して付け直されます。</p>
+   <div class="row"><button class="main" data-act="savetx">本文を登録する</button><a class="ghost" style="display:inline-flex;align-items:center;text-decoration:none" href="./">生徒の画面へ</a></div><p class="msg" id="t-msg"></p></div></div>`}`;
+  if(isT)SRC.forEach(s=>{const t=document.getElementById('tb-'+s.k);t.oninput=()=>document.getElementById('tn-'+s.k).textContent=t.value.length+'字'})}
+async function glogin(){try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());admin()}
+  catch(e){admin(e&&e.code==='auth/unauthorized-domain'?'このURLはまだFirebaseに登録されていません。Firebaseの「承認済みドメイン」にこのサイトのドメインを追加してください。':'ログインできませんでした。もう一度お試しください。')}}
+async function saveTexts(btn){const m=document.getElementById('t-msg'),out={at:Date.now()};
+  SRC.forEach(s=>out[s.k]={title:document.getElementById('tt-'+s.k).value.trim(),body:document.getElementById('tb-'+s.k).value.replace(/\r/g,'').replace(/\n{2,}/g,'\n').trim()});
+  btn.disabled=true;
+  try{await fs.collection('texts').doc('main').set(out);TX=out;m.textContent='登録しました。生徒の画面にも表示されます。';m.className='msg ok'}
+  catch(e){m.textContent='登録できませんでした。先生のアカウントでログインしているか確かめてください。';m.className='msg err'}
+  btn.disabled=false}
+
+/* ---------- ダイアログ ---------- */
+function modal(h){closeM();const d=document.createElement('div');d.id='mdl';d.className='modal';d.innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${h}</div>`;
+  d.addEventListener('click',e=>{if(e.target===d)closeM()});document.body.appendChild(d)}
+function closeM(){const d=document.getElementById('mdl');if(d)d.remove()}
+function exModal(){modal(`<h3>作例（十の場面とは別の場面）</h3><p class="scene" style="margin:0 0 12px">${esc(EX.scene)}</p><p class="mondai" style="margin-bottom:12px">${esc(mondai('作例'))}</p>
+  ${EX.opts.map(([t],i)=>`<p style="margin:0 0 8px;font-family:'Shippori Mincho',serif"><b style="color:${OC[i]}">${OPT[i]}</b>　${esc(t)}</p>`).join('')}
+  <h3 style="margin-top:16px">作問者の意図</h3><table class="tt"><thead><tr><th>選択肢</th><th>答え</th><th>作問者の意図</th></tr></thead><tbody>${EX.opts.map(([,w,n],i)=>`<tr><td><b style="color:${OC[i]}">${OPT[i]}</b></td><td>${w}</td><td>${esc(n)}</td></tr>`).join('')}</tbody></table>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="main" data-act="close">閉じる</button></div>`)}
+function tipsModal(){modal(`<h3>引っかけの工夫</h3>
+  <p style="margin:0 0 6px"><b>やってよい工夫</b></p><ul style="margin:0 0 10px;padding-left:1.2em"><li>キーワードを言い換える（「〝溜め〟」→「いざというときに頼れるもの」）</li><li>キーワードをあえて使わない</li><li>別の筆者のキーワードを混ぜる（内田さんの選択肢に「〝溜め〟」など）</li></ul>
+  <p style="margin:0 0 6px"><b>やってはいけないこと</b></p><ul style="margin:0 0 14px;padding-left:1.2em"><li>中身まで変えること。<b>中身はその筆者の主張として正しいまま</b>にする。</li><li>答えが一つに決まらない選択肢にすること。線を引いた本文と見比べれば、誰もが納得できるように。</li></ul>
+  <h3>ダミーの四つの型</h3><table class="tt"><thead><tr><th>型</th><th>作り方</th></tr></thead><tbody>${TYPES.map(([a,b])=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join('')}</tbody></table>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="main" data-act="close">閉じる</button></div>`)}
+
+/* ---------- 操作 ---------- */
+function go(v){flushAll();({home,q1,q2}[v]||home)();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act],.c');if(!el)return;
+  if(el.classList.contains('c')&&!el.dataset.act)return tapChar(+el.dataset.i);
+  const a=el.dataset.act,i=+el.dataset.i;
+  if(a==='go')go(el.dataset.v);
+  else if(a==='role'){ROLE=el.dataset.v;start()}
+  else if(a==='create')create(el);else if(a==='join')join(el);else if(a==='leave')leave();
+  else if(a==='src'){RS=el.dataset.k;PEND=null;reader();if(innerWidth<=920)document.getElementById('rd').scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='vert'){VERT=!VERT;try{localStorage.setItem(VKEY,VERT?'1':'0')}catch(e){}reader()}
+  else if(a==='tgt'){TGT=i;PEND=null;document.querySelectorAll('[id^=op-]').forEach((b,k)=>b.classList.toggle('act',k===i));reader();if(el.classList.contains('drawbtn')&&innerWidth<=920)document.getElementById('rd').scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='rm'){closeM();removeMark(el.dataset.id)}
+  else if(a==='newfrom'){closeM();PEND=i;reader()}
+  else if(a==='close')closeM();
+  else if(a==='q1ans'){ME.q1[el.dataset.k].ans=el.dataset.v;saveMe();el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))}
+  else if(a==='root'){ME.q1.root=el.dataset.v;saveMe();el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))}
+  else if(a==='who'){const o=opt(i),v=el.dataset.v;ROOM['o'+i]=Object.assign(o,{who:v,type:v==='ダミー'?o.type:''});put(`o${i}.who`,v,0);if(v!=='ダミー')put(`o${i}.type`,'',0);syncRoom()}
+  else if(a==='type'){ROOM['o'+i]=Object.assign(opt(i),{type:el.dataset.v});put(`o${i}.type`,el.dataset.v,0);syncRoom()}
+  else if(a==='ex')exModal();else if(a==='tips')tipsModal();
+  else if(a==='glogin')glogin();else if(a==='savetx')saveTexts(el);
+  else if(a==='pdf')makePdf(el.dataset.k,el)});
+document.addEventListener('input',e=>{const t=e.target,f=t.dataset&&t.dataset.f;if(!f)return;
+  if(f==='q1why'){ME.q1[t.dataset.k].why=t.value;document.getElementById('c-'+t.dataset.k).textContent=t.value.length+'字';saveMe()}
+  else if(f==='rootWhy'){ME.q1.rootWhy=t.value;saveMe()}
+  else if(f==='ot'||f==='intent'){const i=+t.dataset.i,k=f==='ot'?'t':'intent';ROOM['o'+i]=Object.assign(opt(i),{[k]:t.value});put(`o${i}.${k}`,t.value);
+    if(f==='ot'){const c=document.getElementById('oc-'+i);c.textContent=t.value.length+' / 100字';c.classList.toggle('over',t.value.length>100)}check()}});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&(t.dataset.f==='ot'||t.dataset.f==='intent')){const k=`o${t.dataset.i}.${t.dataset.f==='ot'?'t':'intent'}`;if(k in pend){clearTimeout(timers[k]);flushOne(k)}}});
+window.addEventListener('pagehide',flushAll);
+
+/* コピー＆ペーストは生徒の入力欄では使えない（本文の登録画面は可） */
+let toT=0;function toast(t){let d=document.getElementById('toast');if(!d){d=document.createElement('div');d.id='toast';d.className='toast';document.body.appendChild(d)}d.textContent=t;d.classList.add('show');clearTimeout(toT);toT=setTimeout(()=>d.classList.remove('show'),2400)}
+const noCP=e=>{if(VIEW==='admin'||(e.target.closest&&e.target.closest('.tch')))return;e.preventDefault();e.stopPropagation();toast('このアプリではコピー＆ペーストは使えません。自分の言葉で書こう。')};
+['paste','copy','cut','drop'].forEach(ev=>document.addEventListener(ev,noCP,true));
+
+/* ---------- PDF ---------- */
+const PW=1240,PH=1754,L=90,R=PW-90,FM='"Shippori Mincho",serif',FG='"Zen Kaku Gothic New",sans-serif';
+const C={ink:'#1b1b1f',shu:'#d23a1e',mute:'#6b6a66',line:'#d6d2c6',band:'#fbe7e2',oc:['#d23a1e','#1f4f8f','#2f7d4f','#9a6a00'],mura:'#6b4fa0'};
+function loadJsPDF(){return new Promise((res,rej)=>{if(window.jspdf)return res(window.jspdf);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>window.jspdf?res(window.jspdf):rej(new Error('jspdf'));s.onerror=()=>rej(new Error('jspdf'));document.head.appendChild(s)})}
+function wrap(x,t,w){const out=[];String(t||'').replace(/\r/g,'').split('\n').forEach(par=>{let line='';for(const ch of par){const n=line+ch;if(x.measureText(n).width>w&&line){if('、。」』）・'.includes(ch)){line=n;continue}out.push(line);line=ch}else line=n}out.push(line)});return out}
+async function makePdf(kind,btn){
+  const msg=document.getElementById('p-msg'),say=(t,c='')=>{msg.textContent=t;msg.className='msg '+c};
+  const sc=ROOM&&ROOM.scene;if(!sc){say('問2で担当の場面を選んでください。','err');return}
+  flushAll();btn.disabled=true;say('PDFを作成しています…');
+  try{
+    const O=OPT.map((_,i)=>opt(i)),H=han()||'班未記入',names=MEMBERS.map(m=>m.name).join('・');
+    const all=JSON.stringify(O)+JSON.stringify(ME)+names+SESS.name+SCENES.join('')+mondai(sc)+'読み比べ選択肢問題作問者の意図解答と解説根拠にした本文資料問題用紙提出班場面答えダミーの型理由三人の筆者は問に何と答えるかいちばん根っこから否定しているのは誰解答欄湯浅曽我内田そう思うそう思わない未記入作成0123456789';
+    const [{jsPDF}]=await Promise.all([loadJsPDF(),Promise.all([document.fonts.load(`500 26px ${FM}`,all),document.fonts.load(`800 40px ${FM}`,all),document.fonts.load(`500 20px ${FG}`,all),document.fonts.load(`700 22px ${FG}`,all)]).catch(()=>{})]);
+    const pages=[];let x,y;
+    const np=()=>{const c=document.createElement('canvas');c.width=PW;c.height=PH;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);x.textBaseline='top';x.textAlign='left';pages.push(c);y=96};
+    const need=h=>{if(y+h>PH-130)np()};
+    const text=(t,font,color,lh,ind=0)=>{x.font=font;wrap(x,t,R-L-ind).forEach(l=>{need(lh);x.font=font;x.fillStyle=color;x.fillText(l,L+ind,y);y+=lh})};
+    const head=(t,s)=>{x.fillStyle=C.shu;x.fillRect(L,y,8,s?80:50);x.fillStyle=C.ink;x.font=`800 38px ${FM}`;x.fillText(t,L+26,y+4);if(s){x.font=`500 20px ${FG}`;x.fillStyle=C.mute;x.fillText(s,L+28,y+54)}y+=s?110:76};
+    const rule=()=>{x.strokeStyle=C.line;x.lineWidth=1.5;x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();y+=22};
+    const label=(t,c)=>{need(34);x.font=`700 18px ${FG}`;x.fillStyle=c;x.fillText(t,L+24,y);y+=32};
+    const quotes=list=>{if(!list.length){text('（線を引いていません）',`500 19px ${FG}`,C.mute,32,24);return}
+      list.forEach(m=>text(`${SK[m.src].no} ${SK[m.src].n}「${String(m.q).replace(/\n/g,'')}」`,`500 20px ${FM}`,C.ink,34,24))};
+    /* 1. 問題用紙 */
+    np();head('読み比べ　選択肢問題',`${H}　場面${sc}`);
+    x.font=`500 24px ${FM}`;const sl=wrap(x,SCENES[sc-1],R-L-48),sh=sl.length*42+40;
+    x.fillStyle=C.band;x.fillRect(L,y,R-L,sh);x.fillStyle=C.shu;x.font=`700 18px ${FG}`;x.fillText(`場面${sc}`,L+24,y+12);
+    x.fillStyle=C.ink;x.font=`500 24px ${FM}`;sl.forEach((l,k)=>x.fillText(l,L+24,y+40+k*42));y+=sh+34;
+    text('問　'+mondai(sc),`500 23px ${FM}`,C.ink,40);y+=24;
+    O.forEach((o,i)=>{need(60);x.font=`800 30px ${FM}`;x.fillStyle=C.ink;x.fillText(OPT[i],L+6,y-2);text(o.t.trim()||'（未記入）',`500 24px ${FM}`,o.t.trim()?C.ink:C.mute,42,60);y+=20});
+    need(140);y+=20;x.font=`700 20px ${FG}`;x.fillStyle=C.ink;x.fillText('解答欄',L,y+30);
+    OPT.forEach((o,i)=>{const bx=L+110+i*255;x.strokeStyle=C.ink;x.lineWidth=1.5;x.strokeRect(bx,y,225,84);x.font=`800 28px ${FM}`;x.fillStyle=C.ink;x.fillText(o,bx+14,y+24)});y+=110;
+    const sheetN=pages.length;
+    if(kind==='all'){
+      /* 2. 作問者の意図 */
+      np();head('作問者の意図（解答と解説）',`${H}　場面${sc}　${names}`);
+      O.forEach((o,i)=>{need(120);x.font=`800 32px ${FM}`;x.fillStyle=C.oc[i];x.fillText(OPT[i],L,y);x.font=`700 24px ${FG}`;x.fillStyle=C.ink;x.fillText(`答え：${o.who||'未記入'}${o.who==='ダミー'?`（型：${o.type||'未記入'}）`:''}`,L+56,y+4);y+=50;
+        text(o.t.trim()||'（選択肢 未記入）',`500 21px ${FM}`,C.mute,36,24);y+=8;
+        label('根拠にした本文',C.oc[i]);quotes(MARKS.filter(m=>m.to===i));y+=8;
+        label('作問者の意図',C.oc[i]);text(o.intent.trim()||'（未記入）',`500 21px ${FG}`,o.intent.trim()?C.ink:C.mute,36,24);y+=18;rule()});
+      /* 3. 問1（自分） */
+      np();head('問1　三人の筆者は、問0に何と答えるか',SESS.name);text(`「${Q0}」`,`500 23px ${FM}`,C.ink,40);y+=20;
+      SRC.forEach(s=>{const a=ME.q1[s.k];need(110);x.font=`700 26px ${FM}`;x.fillStyle=C.mura;x.fillText(s.n,L,y);x.font=`700 22px ${FG}`;x.fillStyle=C.ink;x.fillText(`答え：${a.ans||'未記入'}`,L+80,y+4);y+=46;
+        label('根拠',C.mura);quotes(ME.marks.filter(m=>m.src===s.k));y+=8;
+        label('理由',C.mura);text(a.why.trim()||'（未記入）',`500 21px ${FG}`,a.why.trim()?C.ink:C.mute,36,24);y+=16;rule()});
+      need(120);x.font=`700 24px ${FM}`;x.fillStyle=C.ink;x.fillText(`③　いちばん根っこから否定しているのは：${ME.q1.root||'未記入'}`,L,y);y+=48;
+      text(ME.q1.rootWhy.trim()||'（理由 未記入）',`500 21px ${FG}`,ME.q1.rootWhy.trim()?C.ink:C.mute,36,24)}
+    pages.forEach((c,k)=>{const g=c.getContext('2d');g.textAlign='center';g.textBaseline='middle';g.font=`500 15px ${FG}`;g.fillStyle=C.mute;
+      g.fillText(kind==='all'?`${SESS.name}（${H}）　${k+1} / ${pages.length}`:`${H} 作成　${k+1} / ${sheetN}`,PW/2,PH-50)});
+    const doc=new jsPDF({unit:'mm',format:'a4',compress:true});
+    pages.forEach((c,k)=>{if(k)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297)});
+    const blob=doc.output('blob'),fname=(kind==='all'?`作問_提出_${H}_${SESS.name}`:`問題用紙_${H}_場面${sc}`).replace(/[\\/:*?"<>|\s]+/g,'_')+'.pdf';
+    const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+    say(`「${fname}」をダウンロードしました。`,'ok')
+  }catch(e){say('PDFを作成できませんでした。通信状況を確かめて、もう一度お試しください。','err')}
+  finally{btn.disabled=false}}
+
+/* ---------- 起動 ---------- */
+const isAdmin=()=>location.hash==='#admin';
+function boot(){
+  if(!fs){app.innerHTML='<h1>三人の筆者で、選択肢問題をつくる</h1><p class="lead">接続に必要なファイルを読み込めませんでした。通信状況を確かめて、ページを読み込み直してください。</p>';return}
+  isAdmin()?admin():start();
+  auth.onAuthStateChanged(async u=>{
+    if(!u){if(!isAdmin())auth.signInAnonymously().catch(()=>start('接続できませんでした。ページを読み込み直してください。'));else admin();return}
+    UID=u.uid;
+    if(!txLoaded)fs.collection('texts').doc('main').onSnapshot(s=>{txLoaded=true;if(s.exists)TX=s.data();if(VIEW==='home')home();else if(VIEW==='q1'||VIEW==='q2')reader();else if(VIEW==='admin')admin()},()=>{txLoaded=true});
+    if(isAdmin())return admin();
+    if(SESS&&SESS.code){try{const s=await fs.collection('rooms').doc(SESS.code).get();if(s.exists){await roomRef().collection('members').doc(UID).set({name:SESS.name,role:SESS.role,at:Date.now()},{merge:true});listen();return home()}}catch(e){}
+      SESS=null;try{localStorage.removeItem(SKEY)}catch(e){}}
+    start()})}
+window.addEventListener('hashchange',()=>location.reload());
+boot();
+}
+</script>
+</body>
+</html>
