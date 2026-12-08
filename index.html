@@ -74,10 +74,11 @@ textarea.t{width:100%;font:500 16px/1.75 "Zen Kaku Gothic New",sans-serif;paddin
 .tgt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute);margin-bottom:8px}
 .chip{min-height:36px;min-width:40px;border:2px solid var(--c);background:var(--paper);color:var(--c);border-radius:8px;font:700 16px "Shippori Mincho",serif;padding:0 10px}
 .chip.on{background:var(--c);color:#fff}
-.how{font-size:14px;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--aiw)}
+.how{font-size:14px;line-height:1.6;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--aiw);min-height:calc(3.2em + 16px);display:flex;align-items:center}
 .how.pend{background:var(--shuw)}
 .txt{font:500 clamp(17px,2.2vw,19px)/2.1 "Shippori Mincho",serif;letter-spacing:.03em;padding:18px 16px;-webkit-user-select:none;user-select:none;scrollbar-width:thin}
-.txt.vt{writing-mode:vertical-rl;height:min(64vh,580px);overflow-x:auto;overflow-y:hidden;line-height:2.2}
+.txt.vt{writing-mode:vertical-rl;width:100%;height:min(64vh,580px);overflow-x:auto;overflow-y:hidden;line-height:2.2}
+.rd .sheet{overflow:hidden}
 .txt.ht{max-height:min(64vh,620px);overflow-y:auto}
 .txt p{margin:0;text-indent:1em}
 .txt .ttl2{text-indent:0;font-weight:700;color:var(--mute);margin-bottom:.6em}
@@ -86,6 +87,7 @@ textarea.t{width:100%;font:500 16px/1.75 "Zen Kaku Gothic New",sans-serif;paddin
 .vt .m{background:linear-gradient(to left,var(--mc) 0 .16em,transparent .16em)}
 .ht .m{background:linear-gradient(to top,var(--mc) 0 .16em,transparent .16em)}
 .c.pend{outline:2px dashed var(--shu);outline-offset:1px;background:var(--shuw)}
+.c.pv{background:color-mix(in srgb,var(--pc) 22%,transparent)}
 .tg{font:700 .62em "Zen Kaku Gothic New",sans-serif;color:var(--mc);margin:0 .1em}
 .empty{padding:28px 18px;color:var(--mute);text-align:center}
 </style>
@@ -211,8 +213,7 @@ function reader(){
   const b=body(RS),src=SK[RS];
   let tg='';
   if(VIEW==='q2')tg=`<div class="tgt">線の色（どの選択肢の根拠か）：${OPT.map((o,i)=>`<button class="chip${TGT===i?' on':''}" style="--c:${OC[i]}" data-act="tgt" data-i="${i}">${o}</button>`).join('')}</div>`;
-  const how=PEND!=null?`<p class="how pend">線の<b>終わり</b>の文字をタップ（同じ文字をもう一度タップで取り消し）</p>`
-    :`<p class="how">線の<b>始め</b>の文字をタップ → <b>終わり</b>の文字をタップ。${VIEW==='q2'?`いまは <b style="color:${tgtCol()}">${OPT[TGT]}</b> の根拠として引きます（班の全員に見えます）。`:'問1の根拠として引きます（自分だけに見えます）。'}引いた線をタップすると消せます。</p>`;
+  const how=`<p class="how${PEND!=null?' pend':''}" id="how">${howText()}</p>`;
   let txt;
   if(!b)txt=`<div class="txt ${VERT?'vt':'ht'}"><div class="empty">${esc(src.no)}の本文が${txLoaded?'まだ登録されていません。先生が登録するまで待ってください。':'読み込み中です…'}</div></div>`;
   else{
@@ -226,13 +227,24 @@ function reader(){
     txt=`<div class="txt ${VERT?'vt':'ht'}" data-k="${RS}">${h}</p></div>`}
   rd.innerHTML=`<div class="tabs">${SRC.map(s=>`<button class="tab${s.k===RS?' on':''}" data-act="src" data-k="${s.k}">${s.no} ${s.n}</button>`).join('')}<button class="tab v" data-act="vert">${VERT?'横書きにする':'縦書きにする'}</button></div>${tg}${how}<div class="sheet">${txt}</div>`;
   const nt=rd.querySelector('.txt');if(keep&&keep.k===RS){nt.scrollLeft=keep.l;nt.scrollTop=keep.t}}
+function howText(){return PEND!=null?`<span>線の<b>終わり</b>の文字をタップしてください。始めの文字をもう一度タップすると取り消します。</span>`
+  :`<span>線の<b>始め</b>の文字をタップ → <b>終わり</b>の文字をタップ。${VIEW==='q2'?`いまは <b style="color:${tgtCol()}">${OPT[TGT]}</b> の根拠として引きます（班の全員に見えます）。`:'問1の根拠として引きます（自分だけに見えます）。'}引いた線をタップすると消せます。</span>`}
+/* 一回目のタップでは本文を描き直さない（位置がずれないように） */
+let PV=[];
+function clearPv(){PV.forEach(e=>e.classList.remove('pv'));PV=[]}
+function setPend(i){const rd=document.getElementById('rd');if(!rd)return;
+  rd.querySelectorAll('.c.pend').forEach(e=>e.classList.remove('pend'));clearPv();PEND=i;
+  if(i!=null){const el=rd.querySelector(`.c[data-i="${i}"]`);if(el){el.classList.add('pend');el.style.setProperty('--pc',tgtCol())}}
+  const h=document.getElementById('how');if(h){h.innerHTML=howText();h.classList.toggle('pend',i!=null)}}
+function preview(j){clearPv();if(PEND==null)return;const rd=document.getElementById('rd'),a=Math.min(PEND,j),b=Math.max(PEND,j);if(b-a>299)return;
+  for(let k=a;k<=b;k++){const el=rd.querySelector(`.c[data-i="${k}"]`);if(el){el.classList.add('pv');el.style.setProperty('--pc',tgtCol());PV.push(el)}}}
 function tapChar(i){
   const b=body(RS);
   if(PEND==null){
     const hit=marksNow().filter(m=>m.src===RS).filter(m=>{const p=locate(m);return p&&i>=p[0]&&i<=p[1]});
     if(hit.length)return askRemove(hit,i);
-    PEND=i;return reader()}
-  if(PEND===i){PEND=null;return reader()}
+    return setPend(i)}
+  if(PEND===i)return setPend(null);
   const s=Math.min(PEND,i),e=Math.max(PEND,i);PEND=null;
   if(e-s>299){toast('線が長すぎます。根拠になる部分だけに引こう（300字まで）。');return reader()}
   const m={src:RS,s,e,q:b.slice(s,e+1),to:TGT};
@@ -303,8 +315,8 @@ function home(){VIEW='home';PEND=null;
   <p style="margin-top:18px"><button class="ghost" data-act="leave">この部屋を出る</button></p>`;
   memUi()}
 function pdfBox(){return`<div class="sheet pad" style="margin-top:16px"><h2>PDFにする</h2>
-  <p class="hint">「問題用紙」は解き合いで配る一枚（答えは載りません）。「提出用」は、班の問題用紙・作問者の意図と、自分の問1をまとめたものです。</p>
-  <div class="row"><button class="main" data-act="pdf" data-k="sheet">問題用紙（配付用）</button><button class="main" style="background:var(--ink);color:var(--bg)" data-act="pdf" data-k="all">提出用PDF</button></div><p class="msg" id="p-msg"></p></div>`}
+  <p class="hint">「問題用紙（配付用）」は解き合いで配る一枚で、答えは載りません。「模範解答」は、答えと作問者の意図（根拠にした本文つき）をまとめたものです。</p>
+  <div class="row"><button class="main" data-act="pdf" data-k="sheet">問題用紙（配付用）</button><button class="main" style="background:var(--ink);color:var(--bg)" data-act="pdf" data-k="all">模範解答</button></div><p class="msg" id="p-msg"></p></div>`}
 function shell(title,work){app.innerHTML=`<div class="bar"><button class="ghost" data-act="go" data-v="home">← もどる</button><span class="ttl">${title}</span><span class="live">${esc(han())}　コード <b style="color:var(--shu)">${esc(SESS.code)}</b></span></div><div class="play"><div class="q" id="work">${work}</div><div class="rd" id="rd"></div></div>`;reader()}
 function evList(list){if(!list.length)return'<li class="none">まだ線を引いていません。</li>';
   return list.map(m=>{const ok=locate(m);return`<li style="--c:${mcol(m)}" class="${ok?'':'warn'}"><span>「${esc(clip(m.q,90))}」<small>${SK[m.src].no} ${SK[m.src].n}${m.by?'・'+esc(m.by):''}${ok?'':'・本文が変わったため位置が見つかりません'}</small></span><button data-act="rm" data-id="${esc(m.id)}" aria-label="この線を消す">×</button></li>`}).join('')}
@@ -424,7 +436,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act],.c')
   else if(a==='vert'){VERT=!VERT;try{localStorage.setItem(VKEY,VERT?'1':'0')}catch(e){}reader()}
   else if(a==='tgt'){TGT=i;PEND=null;document.querySelectorAll('[id^=op-]').forEach((b,k)=>b.classList.toggle('act',k===i));reader();if(el.classList.contains('drawbtn')&&innerWidth<=920)document.getElementById('rd').scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='rm'){closeM();removeMark(el.dataset.id)}
-  else if(a==='newfrom'){closeM();PEND=i;reader()}
+  else if(a==='newfrom'){closeM();setPend(i)}
   else if(a==='close')closeM();
   else if(a==='q1ans'){ME.q1[el.dataset.k].ans=el.dataset.v;saveMe();el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))}
   else if(a==='root'){ME.q1.root=el.dataset.v;saveMe();el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))}
@@ -440,6 +452,7 @@ document.addEventListener('input',e=>{const t=e.target,f=t.dataset&&t.dataset.f;
     if(f==='ot'){const c=document.getElementById('oc-'+i);c.textContent=t.value.length+' / 100字';c.classList.toggle('over',t.value.length>100)}check()}});
 document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&(t.dataset.f==='ot'||t.dataset.f==='intent')){const k=`o${t.dataset.i}.${t.dataset.f==='ot'?'t':'intent'}`;if(k in pend){clearTimeout(timers[k]);flushOne(k)}}});
 window.addEventListener('pagehide',flushAll);
+document.addEventListener('mouseover',e=>{if(PEND==null)return;const c=e.target.closest&&e.target.closest('#rd .c');if(c)preview(+c.dataset.i)});
 
 /* コピー＆ペーストは生徒の入力欄では使えない（本文の登録画面は可） */
 let toT=0;function toast(t){let d=document.getElementById('toast');if(!d){d=document.createElement('div');d.id='toast';d.className='toast';document.body.appendChild(d)}d.textContent=t;d.classList.add('show');clearTimeout(toT);toT=setTimeout(()=>d.classList.remove('show'),2400)}
@@ -469,14 +482,16 @@ async function makePdf(kind,btn){
     const quotes=list=>{if(!list.length){text('（線を引いていません）',`500 19px ${FG}`,C.mute,32,24);return}
       list.forEach(m=>text(`${SK[m.src].no} ${SK[m.src].n}「${String(m.q).replace(/\n/g,'')}」`,`500 20px ${FM}`,C.ink,34,24))};
     /* 1. 問題用紙 */
-    np();head('読み比べ　選択肢問題',`${H}　場面${sc}`);
+    const ans=kind==='all';
+    np();head(ans?'読み比べ　選択肢問題（模範解答）':'読み比べ　選択肢問題',`${H}　場面${sc}`);
     x.font=`500 24px ${FM}`;const sl=wrap(x,SCENES[sc-1],R-L-48),sh=sl.length*42+40;
     x.fillStyle=C.band;x.fillRect(L,y,R-L,sh);x.fillStyle=C.shu;x.font=`700 18px ${FG}`;x.fillText(`場面${sc}`,L+24,y+12);
     x.fillStyle=C.ink;x.font=`500 24px ${FM}`;sl.forEach((l,k)=>x.fillText(l,L+24,y+40+k*42));y+=sh+34;
     text('問　'+mondai(sc),`500 23px ${FM}`,C.ink,40);y+=24;
     O.forEach((o,i)=>{need(60);x.font=`800 30px ${FM}`;x.fillStyle=C.ink;x.fillText(OPT[i],L+6,y-2);text(o.t.trim()||'（未記入）',`500 24px ${FM}`,o.t.trim()?C.ink:C.mute,42,60);y+=20});
-    need(140);y+=20;x.font=`700 20px ${FG}`;x.fillStyle=C.ink;x.fillText('解答欄',L,y+30);
-    OPT.forEach((o,i)=>{const bx=L+110+i*255;x.strokeStyle=C.ink;x.lineWidth=1.5;x.strokeRect(bx,y,225,84);x.font=`800 28px ${FM}`;x.fillStyle=C.ink;x.fillText(o,bx+14,y+24)});y+=110;
+    need(140);y+=20;x.font=`700 20px ${FG}`;x.fillStyle=C.ink;x.fillText(ans?'正解':'解答欄',L,y+30);
+    OPT.forEach((o,i)=>{const bx=L+110+i*255;x.strokeStyle=ans?C.shu:C.ink;x.lineWidth=1.5;x.strokeRect(bx,y,225,84);x.font=`800 28px ${FM}`;x.fillStyle=C.ink;x.fillText(o,bx+14,y+24);
+      if(ans){x.font=`700 30px ${FM}`;x.fillStyle=C.shu;x.fillText(O[i].who||'未記入',bx+62,y+24)}});y+=110;
     const sheetN=pages.length;
     if(kind==='all'){
       /* 2. 作問者の意図 */
@@ -485,18 +500,12 @@ async function makePdf(kind,btn){
         text(o.t.trim()||'（選択肢 未記入）',`500 21px ${FM}`,C.mute,36,24);y+=8;
         label('根拠にした本文',C.oc[i]);quotes(MARKS.filter(m=>m.to===i));y+=8;
         label('作問者の意図',C.oc[i]);text(o.intent.trim()||'（未記入）',`500 21px ${FG}`,o.intent.trim()?C.ink:C.mute,36,24);y+=18;rule()});
-      /* 3. 問1（自分） */
-      np();head('問1　三人の筆者は、問0に何と答えるか',SESS.name);text(`「${Q0}」`,`500 23px ${FM}`,C.ink,40);y+=20;
-      SRC.forEach(s=>{const a=ME.q1[s.k];need(110);x.font=`700 26px ${FM}`;x.fillStyle=C.mura;x.fillText(s.n,L,y);x.font=`700 22px ${FG}`;x.fillStyle=C.ink;x.fillText(`答え：${a.ans||'未記入'}`,L+80,y+4);y+=46;
-        label('根拠',C.mura);quotes(ME.marks.filter(m=>m.src===s.k));y+=8;
-        label('理由',C.mura);text(a.why.trim()||'（未記入）',`500 21px ${FG}`,a.why.trim()?C.ink:C.mute,36,24);y+=16;rule()});
-      need(120);x.font=`700 24px ${FM}`;x.fillStyle=C.ink;x.fillText(`③　いちばん根っこから否定しているのは：${ME.q1.root||'未記入'}`,L,y);y+=48;
-      text(ME.q1.rootWhy.trim()||'（理由 未記入）',`500 21px ${FG}`,ME.q1.rootWhy.trim()?C.ink:C.mute,36,24)}
+    }
     pages.forEach((c,k)=>{const g=c.getContext('2d');g.textAlign='center';g.textBaseline='middle';g.font=`500 15px ${FG}`;g.fillStyle=C.mute;
-      g.fillText(kind==='all'?`${SESS.name}（${H}）　${k+1} / ${pages.length}`:`${H} 作成　${k+1} / ${sheetN}`,PW/2,PH-50)});
+      g.fillText(kind==='all'?`${H}　模範解答（${names}）　${k+1} / ${pages.length}`:`${H} 作成　${k+1} / ${sheetN}`,PW/2,PH-50)});
     const doc=new jsPDF({unit:'mm',format:'a4',compress:true});
     pages.forEach((c,k)=>{if(k)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297)});
-    const blob=doc.output('blob'),fname=(kind==='all'?`作問_提出_${H}_${SESS.name}`:`問題用紙_${H}_場面${sc}`).replace(/[\\/:*?"<>|\s]+/g,'_')+'.pdf';
+    const blob=doc.output('blob'),fname=(kind==='all'?`模範解答_${H}_場面${sc}`:`問題用紙_${H}_場面${sc}`).replace(/[\\/:*?"<>|\s]+/g,'_')+'.pdf';
     const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
     say(`「${fname}」をダウンロードしました。`,'ok')
   }catch(e){say('PDFを作成できませんでした。通信状況を確かめて、もう一度お試しください。','err')}
