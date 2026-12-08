@@ -17,7 +17,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f2ec,#141518);--paper:light-dark(#fffefb,#1d1f24);--ink:light-dark(#1b1b1f,#ecebe6);
 --mute:light-dark(#6b6a66,#9a998f);--line:light-dark(#dcd8cc,#33363d);
---shu:light-dark(#d23a1e,#ff6a4a);--ai:light-dark(#1f4f8f,#86b4f2);--midori:light-dark(#2f7d4f,#6fcf97);--kin:light-dark(#9a6a00,#e8b54a);--mura:light-dark(#6b4fa0,#b9a0ee);
+--shu:light-dark(#d23a1e,#ff6a4a);--ai:light-dark(#1f4f8f,#86b4f2);--midori:light-dark(#2f7d4f,#6fcf97);--kin:light-dark(#9a6a00,#e8b54a);--mura:light-dark(#6b4fa0,#b9a0ee);--hl:light-dark(rgba(255,214,0,.42),rgba(255,214,0,.32));--hlp:light-dark(rgba(255,196,0,.72),rgba(255,196,0,.55));
 --aiw:light-dark(#e6eef9,#1b2a40);--shuw:light-dark(#fbe7e2,#3a1f1a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -85,8 +85,8 @@ textarea.t{width:100%;font:500 16px/1.75 "Zen Kaku Gothic New",sans-serif;paddin
 .txt p{margin:0;text-indent:1em}
 .txt .ttl2{text-indent:0;font-weight:700;color:var(--mute);margin-bottom:.6em}
 .txt span[data-i]{border-radius:2px}
-.txt .m{background:color-mix(in srgb,var(--mc) 24%,transparent)}
-.txt .pv{background:color-mix(in srgb,var(--mc) 48%,transparent)}
+.txt .m{background:var(--hl)}
+.txt .pv{background:var(--hlp)}
 .txt span[data-tag]{position:relative}
 .txt span[data-tag]::before{content:attr(data-tag);position:absolute;writing-mode:horizontal-tb;font:700 10px/1 "Zen Kaku Gothic New",sans-serif;color:var(--mc);white-space:nowrap;pointer-events:none}
 .vt span[data-tag]::before{top:-1.15em;left:50%;transform:translateX(-50%)}
@@ -369,7 +369,7 @@ function home(){VIEW='home';PEND=null;
    <p class="hint" style="margin:8px 0 0">${SESS.role==='host'?'このコードを班のメンバーに伝えてください。':'ホストと同じ部屋に入っています。'}問2は班の全員で同時に書き込めます。</p></div></div>
   <ul class="src3" style="margin-top:14px">${SRC.map(s=>`<li class="${body(s.k)?'':'no'}">${s.no}　${esc((TX[s.k]&&TX[s.k].title)||s.def)}${body(s.k)?'':'（未登録）'}</li>`).join('')}</ul>
   <div class="cards">
-   <button class="card" data-act="go" data-v="q1"><span class="n">問1　一人で</span><b>三人の筆者は、問0に何と答えるか</b><span>「${Q0}」に三人が投票するとしたら？ 根拠に線を引いて答えよう。</span><span class="st" id="st-q1">${q1n} / 3人 記入済み${ME.q1.root?'・③ 記入済み':''}</span></button>
+   <button class="card" data-act="go" data-v="q1"><span class="n">問1　一人で</span><b>三人の筆者は、問0に何と答えるか</b><span>「${Q0}」に三人が投票するとしたら？ 根拠に線を引いて答えよう。</span><span class="st" id="st-q1">${q1n} / 3人 記入済み</span></button>
    <button class="card" data-act="go" data-v="q2"><span class="n">問2　班で</span><b>場面から選択肢問題をつくろう</b><span>担当の場面について、三人の考え＋ダミーの四択と、作問者の意図をつくる。</span><span class="st" id="st-q2">${ROOM&&ROOM.scene?`場面${ROOM.scene}・`:''}選択肢 ${q2n} / 4 完成</span></button>
   </div>
   ${pdfBox()}
@@ -385,15 +385,12 @@ function evList(list){if(!list.length)return'<li class="none">まだ線を引い
 /* ---------- 問1（一人ひとり） ---------- */
 function q1(){VIEW='q1';TGT='q1';PEND=null;
   shell('問1　三人の筆者は、問0に何と答えるか',`
-  <div class="box"><p class="mondai">「${Q0}」</p><p class="hint" style="margin:10px 0 0">曽我さんと内田さんは、貧困について直接は書いていません。本文の考え方から「この筆者ならこう答えるはずだ」と推測しよう。根拠になる部分に、本文で<b style="color:var(--mura)">紫の線</b>を引こう。問1は自分だけの答えです。</p></div>
+  <div class="box"><p class="mondai">「${Q0}」</p><p class="hint" style="margin:10px 0 0">曽我さんと内田さんは、貧困について直接は書いていません。本文の考え方から「この筆者ならこう答えるはずだ」と推測しよう。根拠になる部分に、本文に<b>線</b>を引こう。問1は自分だけの答えです。</p></div>
   ${SRC.map(s=>{const a=ME.q1[s.k];return`<div class="box" style="--c:var(--mura)"><div class="bh"><span class="nm">${s.n}</span><button class="drawbtn" data-act="src" data-k="${s.k}">${s.no}を開く</button></div>
    <div class="seg">${['そう思う','そう思わない'].map(v=>`<button class="${a.ans===v?'on':''}" data-act="q1ans" data-k="${s.k}" data-v="${v}">${v}</button>`).join('')}</div>
    <div class="sub"><span>根拠（${s.no}に引いた線）</span></div><ul class="ev" id="ev-${s.k}"></ul>
    <div class="sub"><span>理由（本文の言葉を一つ以上使って）</span><span class="cnt" id="c-${s.k}">${a.why.length}字</span></div>
-   <textarea class="t" rows="3" data-f="q1why" data-k="${s.k}" placeholder="${s.n}なら、なぜそう答えるか">${esc(a.why)}</textarea></div>`}).join('')}
-  <div class="box"><div class="bh"><span class="nm">③　いちばん根っこから否定しているのは誰？</span></div>
-   <div class="seg">${SRC.map(s=>`<button class="${ME.q1.root===s.n?'on':''}" data-act="root" data-v="${s.n}">${s.n}</button>`).join('')}</div>
-   <div class="sub"><span>理由</span></div><textarea class="t" rows="3" data-f="rootWhy" placeholder="なぜその筆者が、いちばん根っこから否定していると言えるか">${esc(ME.q1.rootWhy)}</textarea></div>`);
+   <textarea class="t" rows="3" data-f="q1why" data-k="${s.k}" placeholder="${s.n}なら、なぜそう答えるか">${esc(a.why)}</textarea></div>`}).join('')}`);
   evidence()}
 
 /* ---------- 問2（班で同時編集） ---------- */
@@ -439,7 +436,7 @@ function syncRoom(){
 function evidence(){
   if(VIEW==='q1')SRC.forEach(s=>{const u=document.getElementById('ev-'+s.k);if(u)u.innerHTML=evList(ME.marks.filter(m=>m.src===s.k))});
   if(VIEW==='q2'){OPT.forEach((_,i)=>{const u=document.getElementById('evo-'+i);if(u)u.innerHTML=evList(MARKS.filter(m=>m.to===i))});check()}}
-function check(){const ul=document.getElementById('chk');if(!ul)return;const O=OPT.map((_,i)=>opt(i)),items=[];
+function chkItems(){const O=OPT.map((_,i)=>opt(i)),items=[];
   items.push([!!(ROOM&&ROOM.scene),'担当の場面を選んだ']);
   items.push([O.every(o=>o.t.trim()&&o.t.length<=100),'四つの選択肢が、どれも100字以内で書けている',O.some(o=>o.t.length>100)]);
   const ws=O.map(o=>o.who);items.push([WHO.every(w=>ws.filter(x=>x===w).length===1),'答えが「湯浅・曽我・内田・ダミー」一つずつになっている',ws.every(Boolean)&&!WHO.every(w=>ws.includes(w))]);
@@ -448,7 +445,9 @@ function check(){const ul=document.getElementById('chk');if(!ul)return;const O=O
   const d=O.find(o=>o.who==='ダミー');items.push([!!(d&&d.type),'ダミーの型を選んだ']);
   items.push([O.every(o=>o.intent.trim()),'作問者の意図が四つとも書けている']);
   items.push([ws.every(Boolean)&&ws.join()!=='湯浅,曽我,内田,ダミー','選択肢の順番が、筆者の順番（湯浅→曽我→内田）のままになっていない',ws.join()==='湯浅,曽我,内田,ダミー']);
-  ul.innerHTML=items.map(([ok,t,ng])=>`<li class="${ok?'ok':ng?'ng':''}">${t}</li>`).join('')}
+  return items}
+function check(){const ul=document.getElementById('chk');if(!ul)return;
+  ul.innerHTML=chkItems().map(([ok,t,ng])=>`<li class="${ok?'ok':ng?'ng':''}">${t}</li>`).join('')}
 
 /* ---------- 本文の登録（先生だけ・URLの末尾に #admin） ---------- */
 function admin(msg=''){VIEW='admin';const u=auth&&auth.currentUser,isT=u&&u.email===TEACHER;
@@ -498,7 +497,6 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   else if(a==='rm'){removeMark(el.dataset.id);SEL=null;renderSel()}
   else if(a==='close')closeM();
   else if(a==='q1ans'){ME.q1[el.dataset.k].ans=el.dataset.v;saveMe();el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))}
-  else if(a==='root'){ME.q1.root=el.dataset.v;saveMe();el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))}
   else if(a==='who'){const o=opt(i),v=el.dataset.v;ROOM['o'+i]=Object.assign(o,{who:v,type:v==='ダミー'?o.type:''});put(`o${i}.who`,v,0);if(v!=='ダミー')put(`o${i}.type`,'',0);syncRoom()}
   else if(a==='type'){ROOM['o'+i]=Object.assign(opt(i),{type:el.dataset.v});put(`o${i}.type`,el.dataset.v,0);syncRoom()}
   else if(a==='ex')exModal();else if(a==='tips')tipsModal();
@@ -506,7 +504,6 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   else if(a==='pdf')makePdf(el.dataset.k,el)});
 document.addEventListener('input',e=>{const t=e.target,f=t.dataset&&t.dataset.f;if(!f)return;
   if(f==='q1why'){ME.q1[t.dataset.k].why=t.value;document.getElementById('c-'+t.dataset.k).textContent=t.value.length+'字';saveMe()}
-  else if(f==='rootWhy'){ME.q1.rootWhy=t.value;saveMe()}
   else if(f==='ot'||f==='intent'){const i=+t.dataset.i,k=f==='ot'?'t':'intent';ROOM['o'+i]=Object.assign(opt(i),{[k]:t.value});put(`o${i}.${k}`,t.value);
     if(f==='ot'){const c=document.getElementById('oc-'+i);c.textContent=t.value.length+' / 100字';c.classList.toggle('over',t.value.length>100)}check()}});
 document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&(t.dataset.f==='ot'||t.dataset.f==='intent')){const k=`o${t.dataset.i}.${t.dataset.f==='ot'?'t':'intent'}`;if(k in pend){clearTimeout(timers[k]);flushOne(k)}}});
@@ -525,7 +522,11 @@ function wrap(x,t,w){const out=[];String(t||'').replace(/\r/g,'').split('\n').fo
 async function makePdf(kind,btn){
   const msg=document.getElementById('p-msg'),say=(t,c='')=>{msg.textContent=t;msg.className='msg '+c};
   const sc=ROOM&&ROOM.scene;if(!sc){say('問2で担当の場面を選んでください。','err');return}
-  flushAll();btn.disabled=true;say('PDFを作成しています…');
+  flushAll();
+  const miss=chkItems().filter(it=>!it[0]).map(it=>it[1]);
+  if(miss.length&&!btn.dataset.force){msg.className='msg err';
+    msg.innerHTML=`<b>⚠ チェックリストがまだ全部うまっていません。</b><br>${miss.map(t=>'・'+esc(t)).join('<br>')}<br><button class="ghost" style="margin-top:8px" data-act="pdf" data-k="${kind}" data-force="1">このままPDFにする</button>`;return}
+  btn.disabled=true;say('PDFを作成しています…');
   try{
     const O=OPT.map((_,i)=>opt(i)),H=han()||'班未記入',names=MEMBERS.map(m=>m.name).join('・');
     const all=JSON.stringify(O)+JSON.stringify(ME)+names+SESS.name+SCENES.join('')+mondai(sc)+'読み比べ選択肢問題作問者の意図解答と解説根拠にした本文資料問題用紙提出班場面答えダミーの型理由三人の筆者は問に何と答えるかいちばん根っこから否定しているのは誰解答欄湯浅曽我内田そう思うそう思わない未記入作成0123456789';
