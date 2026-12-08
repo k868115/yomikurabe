@@ -85,10 +85,11 @@ textarea.t{width:100%;font:500 16px/1.75 "Zen Kaku Gothic New",sans-serif;paddin
 .txt p{margin:0;text-indent:1em}
 .txt .ttl2{text-indent:0;font-weight:700;color:var(--mute);margin-bottom:.6em}
 .txt span[data-i]{border-radius:2px}
-.txt .m{background:var(--hl)}
-.txt .pv{background:var(--hlp)}
+.txt .m{background:color-mix(in srgb,var(--mc) 42%,transparent)}
+.txt .u{text-decoration:underline 3px var(--mc);text-underline-offset:3px}
+.txt .pv{background:color-mix(in srgb,var(--mc) 72%,transparent)}
 .txt span[data-tag]{position:relative}
-.txt span[data-tag]::before{content:attr(data-tag);position:absolute;writing-mode:horizontal-tb;font:700 10px/1 "Zen Kaku Gothic New",sans-serif;color:var(--mc);white-space:nowrap;pointer-events:none}
+.txt span[data-tag]::before{content:attr(data-tag);position:absolute;writing-mode:horizontal-tb;font:700 10px/1 "Zen Kaku Gothic New",sans-serif;white-space:nowrap;pointer-events:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:1px 3px}
 .vt span[data-tag]::before{top:-1.15em;left:50%;transform:translateX(-50%)}
 .ht span[data-tag]::before{top:-.9em;left:0}
 .knob{position:fixed;z-index:8;width:44px;height:44px;margin:-22px 0 0 -22px;touch-action:none;display:grid;place-items:center;cursor:grab}
@@ -96,6 +97,10 @@ textarea.t{width:100%;font:500 16px/1.75 "Zen Kaku Gothic New",sans-serif;paddin
 .pop{position:fixed;z-index:9;display:flex;gap:2px;background:var(--ink);border-radius:10px;padding:4px;box-shadow:0 8px 22px -8px #0009}
 .pop button{border:0;background:none;color:var(--bg);min-height:40px;padding:0 12px;font-size:14px;border-radius:7px;white-space:nowrap}
 .pop button.ok{background:var(--shu);color:#fff;font-weight:700}
+.pop .lab{color:var(--bg);font-size:12px;opacity:.75;align-self:center;padding:0 6px;white-space:nowrap}
+.pop button.as{min-width:40px;border:1.5px solid #fff6;font:700 16px "Shippori Mincho",serif}
+.pop button.as.on{background:#fff;color:var(--ink)}
+.pop .sep{width:1px;background:#fff4;margin:4px 2px}
 .empty{padding:28px 18px;color:var(--mute);text-align:center}
 </style>
 
@@ -113,11 +118,21 @@ textarea.t{width:100%;font:500 16px/1.75 "Zen Kaku Gothic New",sans-serif;paddin
 .sub{font-size:13px;color:var(--mute);margin:10px 0 4px;display:flex;justify-content:space-between;gap:8px}
 .cnt.over{color:var(--shu);font-weight:700}
 .ev{display:grid;gap:6px;margin:0;padding:0;list-style:none}
-.ev li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;font:500 15px/1.6 "Shippori Mincho",serif;padding:6px 10px;border-left:4px solid light-dark(#f0c000,#ffd84a);background:var(--hl);border-radius:0 8px 8px 0}
+.ev li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;font:500 15px/1.6 "Shippori Mincho",serif;padding:6px 10px;border-left:5px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);border-radius:0 8px 8px 0}
 .ev li small{font:500 12px "Zen Kaku Gothic New";color:var(--mute);display:block}
 .ev li.warn small{color:var(--shu)}
 .ev button{border:0;background:none;color:var(--mute);min-height:32px;min-width:32px;font-size:18px}
 .ev .none{border:0;background:none;color:var(--mute);font:400 14px "Zen Kaku Gothic New";padding:0}
+.stick{position:sticky;top:8px;z-index:3;box-shadow:0 10px 18px -12px #0006}
+.stick .scene{font-size:15px;line-height:1.7;padding:8px 12px;margin:0 0 8px}
+.stick .mondai{font-size:14px;line-height:1.7}
+.colp{display:flex;gap:8px;flex-wrap:wrap}
+.colp button{width:42px;height:42px;border-radius:50%;background:var(--c);border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--line)}
+.colp button.on{box-shadow:0 0 0 3px var(--ink)}
+.colp button:disabled{opacity:.25;cursor:not-allowed}
+.dot{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--c);vertical-align:-.05em;margin-right:4px}
+.asg{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.asg button{min-height:32px;min-width:36px;border:1.5px solid var(--line);background:var(--paper);border-radius:6px;font:700 15px "Shippori Mincho",serif}
 .drawbtn{min-height:38px;border:1.5px dashed var(--c);background:var(--paper);color:var(--c);border-radius:8px;padding:0 12px;font-size:14px;font-weight:700}
 .scene{font:500 17px/1.8 "Shippori Mincho",serif;background:var(--shuw);border-radius:10px;padding:12px 14px;margin:10px 0 0}
 .mondai{font:500 16px/1.8 "Shippori Mincho",serif;border-left:4px solid var(--ink);padding:4px 12px;margin:0}
@@ -145,8 +160,8 @@ details.tips summary{cursor:pointer;font-weight:700;min-height:40px;display:flex
 .roomhd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
 @media(max-width:600px){.roomhd{grid-template-columns:minmax(0,1fr)}}
 .mem{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0;padding:0;list-style:none}
-.mem li{background:var(--aiw);color:var(--ai);border-radius:999px;padding:2px 12px;font-size:14px}
-.mem li.me{background:var(--ai);color:#fff}
+.mem li{background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:2px 12px;font-size:14px}
+.mem li.me{border-color:var(--ink);font-weight:700}
 .live{font-size:13px;color:var(--mute)}
 .live b{color:var(--midori)}
 </style>
@@ -165,6 +180,7 @@ try{fb=firebase.initializeApp(CFG);auth=firebase.auth();fs=firebase.firestore()}
 const SRC=[{k:'yuasa',n:'湯浅',no:'資料①',def:'湯浅誠「貧困は自己責任なのか」'},{k:'soga',n:'曽我',no:'資料②',def:'曽我亨「自助努力を否定する社会」'},{k:'uchida',n:'内田',no:'資料③',def:'内田樹「解説『第三の共同体』について」'}];
 const SK=Object.fromEntries(SRC.map(s=>[s.k,s]));
 const OPT=['ア','イ','ウ','エ'],OC=['var(--shu)','var(--ai)','var(--midori)','var(--kin)'],Q1C='var(--mura)';
+const COLS=[['きいろ','#ffd400'],['ピンク','#ff6fa8'],['みずいろ','#38b6ff'],['みどり','#4cc76a'],['オレンジ','#ff9a2e'],['むらさき','#b48cff'],['あか','#ff5a4e'],['ちゃいろ','#b98455']];
 const WHO=['湯浅','曽我','内田','ダミー'],WK={湯浅:'yuasa',曽我:'soga',内田:'uchida'};
 const TYPES=[['言い過ぎ','本文の主張を極端にする'],['主張の逆','本文と反対のことを言う'],['本文にない','本文で触れていない内容を入れる'],['混ぜ合わせ','二人の筆者の主張を、一つの文にくっつける']];
 const Q0='生活が苦しくなるのは、本人の努力不足によるところが大きい';
@@ -192,7 +208,7 @@ let VERT=true;try{VERT=localStorage.getItem(VKEY)!=='0'}catch(e){}
 const blankOpt=()=>({t:'',who:'',type:'',intent:''});
 const blankMe=()=>({name:'',q1:{yuasa:{ans:'',why:''},soga:{ans:'',why:''},uchida:{ans:'',why:''},root:'',rootWhy:''},marks:[]});
 let UID=null,ROOM=null,MARKS=[],MEMBERS=[],ME=blankMe(),TX={},txLoaded=false,unsub=[];
-let VIEW='start',RS='yuasa',TGT='q1',PEND=null,ROLE='host';
+let VIEW='start',RS='yuasa',PEND=null,ROLE='host',PICK=COLS[0][1];
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const opt=i=>Object.assign(blankOpt(),ROOM&&ROOM['o'+i]||{});
@@ -210,21 +226,22 @@ let meT=0;function saveMe(){clearTimeout(meT);meT=setTimeout(()=>{if(UID)fs.coll
 /* ---------- 傍線（なぞって引く） ---------- */
 const body=k=>(TX[k]&&TX[k].body)||'';
 function locate(m){const b=body(m.src);if(!b)return null;if(b.slice(m.s,m.e+1)===m.q)return[m.s,m.e];const i=b.indexOf(m.q);return i>=0?[i,i+m.q.length-1]:null}
-const marksNow=()=>VIEW==='q1'?ME.marks:VIEW==='q2'?MARKS:[];
-const mcol=m=>m.to==='q1'?Q1C:OC[m.to];
-const mtag=m=>m.to==='q1'?'':OPT[m.to];
-const tgtCol=()=>TGT==='q1'?Q1C:OC[TGT];
+const marksNow=()=>VIEW==='q1'||VIEW==='q2'?MARKS:[];
+const myCol=()=>(SESS&&SESS.col)||COLS[0][1];
+const mcol=m=>{const p=m.uid&&MEMBERS.find(x=>x.id===m.uid);return(p&&p.col)||m.col||COLS[0][1]};
+const isQ1=m=>m.to==='q1';
+const mine=m=>VIEW==='q1'?isQ1(m):!isQ1(m);   /* いまの問いの線か */
+const mtag=m=>typeof m.to==='number'?OPT[m.to]:'';
+const who=m=>{const p=m.uid&&MEMBERS.find(x=>x.id===m.uid);return(p&&p.name)||m.by||''};
 const clip=(s,n)=>{s=String(s).replace(/\n/g,'');return s.length>n?s.slice(0,n)+'…':s};
 let SP=[],SEL=null,PV=null,KD=null;
 const kA=document.getElementById('kA'),kB=document.getElementById('kB'),pop=document.getElementById('pop');
-function howText(){return `なぞると線を引く範囲を選べます（タッチ操作は長押ししてからなぞる）。朱の丸で範囲を調整し、「線を引く」で決定。引いた線をタップすると、直したり消したりできます。${VIEW==='q2'?`いまは <b style="color:${tgtCol()}">${OPT[TGT]}</b> の根拠として引きます（班の全員に見えます）。`:'問1の線は自分だけに見えます。'}`}
+function howText(){return `<span class="dot" style="--c:${myCol()}"></span>なぞると、あなたの色で線を引けます（タッチ操作は長押ししてからなぞる）。朱の丸で範囲を調整して「線を引く」。線は班の全員に見えます。${VIEW==='q2'?'引いた線をタップすると、<b>ア〜エのどの選択肢の根拠か</b>を選べます。問1の線は下線で表示されます。':'自分の線をタップすると、直したり消したりできます。問2の線は下線で表示されます。'}`}
 function reader(){
   const rd=document.getElementById('rd');if(!rd)return;
   const old=document.getElementById('txt'),keep=old?{l:old.scrollLeft,t:old.scrollTop,k:old.dataset.k,v:old.classList.contains('vt')}:null;
   SEL=null;PV=null;renderSel();
-  let tg='';
-  if(VIEW==='q2')tg=`<div class="tgt">線の色（どの選択肢の根拠か）：${OPT.map((o,i)=>`<button class="chip${TGT===i?' on':''}" style="--c:${OC[i]}" data-act="tgt" data-i="${i}">${o}</button>`).join('')}</div>`;
-  rd.innerHTML=`<div class="tabs">${SRC.map(s=>`<button class="tab${s.k===RS?' on':''}" data-act="src" data-k="${s.k}">${s.no} ${s.n}</button>`).join('')}<button class="tab v" data-act="vert">${VERT?'横書きにする':'縦書きにする'}</button></div>${tg}<p class="how" id="how">${howText()}</p><div class="sheet"><div class="txt ${VERT?'vt':'ht'}" id="txt" data-k="${RS}"></div></div>`;
+  rd.innerHTML=`<div class="tabs">${SRC.map(s=>`<button class="tab${s.k===RS?' on':''}" data-act="src" data-k="${s.k}">${s.no} ${s.n}</button>`).join('')}<button class="tab v" data-act="vert">${VERT?'横書きにする':'縦書きにする'}</button></div><p class="how" id="how">${howText()}</p><div class="sheet"><div class="txt ${VERT?'vt':'ht'}" id="txt" data-k="${RS}"></div></div>`;
   buildText();
   const nt=document.getElementById('txt');if(keep&&keep.k===RS&&keep.v===VERT){nt.scrollLeft=keep.l;nt.scrollTop=keep.t}}
 function buildText(){
@@ -241,16 +258,18 @@ function buildText(){
   t.onscroll=placeSel;bindDrag(t);paint()}
 function paint(){
   if(!SP.length)return;
-  const col=new Array(SP.length).fill(null),tags={};
-  marksNow().filter(m=>m.src===RS).forEach(m=>{const p=locate(m);if(!p)return;for(let i=p[0];i<=p[1];i++)if(!col[i])col[i]=mcol(m);
-    const tg=mtag(m);if(tg){const k=SP[p[0]]?p[0]:SP.findIndex((x,ix)=>ix>=p[0]&&x);if(k>=0)tags[k]=(tags[k]?tags[k]+'・':'')+tg}});
-  const r=PV||(SEL&&[SEL.a,SEL.b]),pc=SEL&&SEL.to!=null?(SEL.to==='q1'?Q1C:OC[SEL.to]):tgtCol();
-  SP.forEach((s,i)=>{if(!s)return;let k='',c=col[i];
-    if(r&&i>=r[0]&&i<=r[1]){k='pv';c=pc}else if(c)k='m';
+  const col=new Array(SP.length).fill(null),kd=new Array(SP.length).fill(''),tags={};
+  const ms=marksNow().filter(m=>m.src===RS);
+  [...ms.filter(mine),...ms.filter(m=>!mine(m))].forEach(m=>{const p=locate(m);if(!p)return;const k=mine(m)?'m':'u',c=mcol(m);
+    for(let i=p[0];i<=p[1];i++)if(!kd[i]){kd[i]=k;col[i]=c}
+    const tg=mine(m)?mtag(m):'';if(tg){const j=SP[p[0]]?p[0]:SP.findIndex((x,ix)=>ix>=p[0]&&x);if(j>=0&&!(tags[j]||'').includes(tg))tags[j]=(tags[j]?tags[j]+'・':'')+tg}});
+  const r=PV||(SEL&&[SEL.a,SEL.b]),pc=SEL&&SEL.id?(mcol(MARKS.find(m=>m.id===SEL.id)||{})):myCol();
+  SP.forEach((s,i)=>{if(!s)return;let k=kd[i],c=col[i];
+    if(r&&i>=r[0]&&i<=r[1]){k='pv';c=pc}
     const key=k+'|'+(c||'')+'|'+(tags[i]||'');
     if(s._k!==key){s._k=key;s.className=k;if(c)s.style.setProperty('--mc',c);else s.style.removeProperty('--mc');if(tags[i])s.dataset.tag=tags[i];else delete s.dataset.tag}})}
 function idxAt(x,y){for(const el of document.elementsFromPoint(x,y)){if(el.matches&&el.matches('#txt span[data-i]'))return +el.dataset.i}return -1}
-function hitMark(i){return marksNow().filter(m=>m.src===RS).find(m=>{const p=locate(m);return p&&i>=p[0]&&i<=p[1]})}
+function hitMark(i){return marksNow().filter(m=>m.src===RS&&mine(m)&&(VIEW==='q2'||m.uid===UID)).find(m=>{const p=locate(m);return p&&i>=p[0]&&i<=p[1]})}
 function bindDrag(t){
   let st=-1,moved=false,id=null,lx=0,ly=0,sx=0,sy=0,raf=0,last=-1,on=false,tm=0,mouse=false;
   const reset=()=>{clearTimeout(tm);on=false;st=-1;id=null};
@@ -267,26 +286,35 @@ function bindDrag(t){
       const i=idxAt(lx,ly);if(i>=0&&i!==last){last=i;if(i!==st)moved=true;PV=[Math.min(st,i),Math.max(st,i)];paint()}})};
   t.onpointerup=e=>{if(e.pointerId!==id)return;try{t.releasePointerCapture(id)}catch(x){}
     const r=PV,m=hitMark(st);PV=null;
-    if(on&&moved&&r)SEL={a:r[0],b:r[1],id:null,to:TGT,oa:r[0],ob:r[1]};
+    if(on&&moved&&r)SEL={a:r[0],b:r[1],id:null,to:VIEW==='q1'?'q1':null,oa:r[0],ob:r[1]};
     else if(m){const p=locate(m);SEL={a:p[0],b:p[1],id:m.id,to:m.to,oa:p[0],ob:p[1]}}
-    else if(on&&!mouse)SEL={a:st,b:st,id:null,to:TGT,oa:st,ob:st};
+    else if(on&&!mouse)SEL={a:st,b:st,id:null,to:VIEW==='q1'?'q1':null,oa:st,ob:st};
     else SEL=null;
     reset();paint();renderSel()};
   t.onpointercancel=e=>{if(e.pointerId!==id)return;PV=null;reset();paint()}}
-function addMark(a,b,to){const q=body(RS).slice(a,b+1),m={src:RS,s:a,e:b,q,to};
-  if(to==='q1'){m.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);ME.marks.push(m);saveMe();paint();evidence()}
-  else roomRef().collection('marks').add(Object.assign(m,{by:SESS.name,at:Date.now()})).catch(()=>toast('線を保存できませんでした。'))}
-function removeMark(id){
-  if(VIEW==='q1'){ME.marks=ME.marks.filter(m=>m.id!==id);saveMe();paint();evidence()}
-  else roomRef().collection('marks').doc(id).delete().catch(()=>toast('線を消せませんでした。'))}
+/* 線はすべて部屋に保存（班の全員に見える）。色は引いた人の色 */
+const mref=()=>roomRef().collection('marks');
+function addMark(a,b,to,base){const q=body(RS).slice(a,b+1),r=mref().doc();
+  const m={src:RS,s:a,e:b,q,to:to==null?null:to,by:base?base.by||'':SESS.name,uid:base?base.uid||'':UID,col:base?base.col||'':myCol(),at:base&&base.at||Date.now()};
+  r.set(m).catch(()=>toast('線を保存できませんでした。'));return r.id}
+function removeMark(id){mref().doc(id).delete().catch(()=>toast('線を消せませんでした。'))}
+/* どの選択肢の根拠か（ア〜エ／なし）を付け替える */
+function setTo(id,to){const m=MARKS.find(x=>x.id===id);if(!m)return null;const r=mref().doc(),d=Object.assign({},m,{to:to==null?null:to});delete d.id;
+  const bt=fs.batch();bt.set(r,d);bt.delete(mref().doc(id));bt.commit().catch(()=>toast('保存できませんでした。'));return r.id}
 function commit(){const {a,b,id,to}=SEL;
   if(b-a>299){toast('線が長すぎます。根拠になる部分だけに引こう（300字まで）。');return}
-  if(id)removeMark(id);addMark(a,b,to);const ed=!!id;SEL=null;paint();renderSel();toast(ed?'線を直しました':'線を引きました')}
+  const old=id&&MARKS.find(m=>m.id===id);if(id)removeMark(id);const nid=addMark(a,b,to,old||null);
+  if(VIEW==='q2'&&!id){SEL={a,b,id:nid,to:null,oa:a,ob:b};paint();renderSel();toast('線を引きました。ア〜エのどの根拠か選ぼう');return}
+  SEL=null;paint();renderSel();toast(id?'線を直しました':'線を引きました')}
+function assign(id,to){const nid=setTo(id,to);if(SEL&&SEL.id===id){SEL.id=nid;SEL.to=to;renderSel()}
+  toast(to==null?'選択肢から外しました':`${OPT[to]}の根拠にしました`)}
 function renderSel(){
   if(!SEL){kA.hidden=kB.hidden=pop.hidden=true;return}
   const edit=!!SEL.id,changed=SEL.a!==SEL.oa||SEL.b!==SEL.ob;
-  pop.innerHTML=edit?`${changed?'<button class="ok" id="p-ok">この範囲に直す</button>':''}<button id="p-rm">消す</button><button id="p-x">閉じる</button>`
+  const m=edit&&MARKS.find(x=>x.id===SEL.id),as=VIEW==='q2'&&edit?`<span class="lab">${esc(m?who(m):SESS.name)}さんの線　根拠は</span>${OPT.map((o,i)=>`<button class="as${SEL.to===i?' on':''}" data-pi="${i}">${o}</button>`).join('')}<span class="sep"></span>`:'';
+  pop.innerHTML=edit?`${as}${changed?'<button class="ok" id="p-ok">この範囲に直す</button>':''}<button id="p-rm">消す</button><button id="p-x">閉じる</button>`
     :`<button class="ok" id="p-ok">線を引く</button><button id="p-x">やめる</button>`;
+  pop.querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>{const i=+b.dataset.pi;assign(SEL.id,SEL.to===i?null:i)});
   const ok=pop.querySelector('#p-ok');if(ok)ok.onclick=commit;
   pop.querySelector('#p-x').onclick=()=>{SEL=null;paint();renderSel()};
   const rm=pop.querySelector('#p-rm');if(rm)rm.onclick=()=>{removeMark(SEL.id);SEL=null;paint();renderSel();toast('線を消しました')};
@@ -320,7 +348,7 @@ addEventListener('resize',placeSel);addEventListener('scroll',placeSel,{passive:
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SEL){SEL=null;paint();renderSel()}});
 
 /* ---------- 最初の画面：ホストかゲストか ---------- */
-function start(msg=''){VIEW='start';
+function start(msg=''){VIEW='start';if(SESS&&SESS.col)PICK=SESS.col;
   app.innerHTML=`<h1>三人の筆者で、選択肢問題をつくる</h1>
   <p class="lead">班で一つの問題をいっしょにつくります。班の代表者が<b>ホスト</b>になって部屋をつくり、ほかの人は<b>ゲスト</b>としてホストのコードを入力して入ります。</p>
   <div class="role"><button class="card${ROLE==='host'?' on':''}" data-act="role" data-v="host"><span class="n">班の代表者</span><b>ホスト（部屋をつくる）</b><span>部屋のコードが出るので、班のメンバーに伝えます。</span></button>
@@ -329,8 +357,10 @@ function start(msg=''){VIEW='start';
    <label class="f">名前<input class="t" id="s-name" autocomplete="name" placeholder="自分の名前" value="${esc(SESS&&SESS.name||'')}"></label>
    ${ROLE==='host'?`<label class="f">班<select class="t" id="s-han"><option value="">選ぶ</option>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option>${n}</option>`).join('')}</select></label>`
    :`<label class="f">部屋のコード（6文字）<input class="t" id="s-code" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="例：K7QH2M" style="letter-spacing:.2em;text-transform:uppercase"></label>`}</div>
+   <div class="sub" style="margin-top:14px"><span>自分の線の色（班の人と違う色を選ぼう）</span></div><div class="colp" id="s-col">${colPick(PICK,[],'pick')}</div>
    <div class="row" style="margin-top:14px"><button class="main" data-act="${ROLE==='host'?'create':'join'}" ${UID?'':'disabled'}>${ROLE==='host'?'部屋をつくる':'部屋に入る'}</button>${UID?'':'<span class="hint" style="margin:0">接続しています…</span>'}</div>
    <p class="msg ${msg?'err':''}" id="s-msg">${esc(msg)}</p></div>`}
+const colPick=(cur,taken,act)=>COLS.map(([n,c])=>{const t=taken.find(x=>x.col===c);return`<button style="--c:${c}" class="${cur===c?'on':''}" data-act="${act}" data-c="${c}" title="${n}${t?'（'+esc(t.name)+'さんが使用中）':''}" aria-label="${n}"${t?' disabled':''}></button>`}).join('');
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from(crypto.getRandomValues(new Uint32Array(6)),n=>ABC[n%ABC.length]).join('');
 async function create(btn){const name=document.getElementById('s-name').value.trim(),han=document.getElementById('s-han').value,m=document.getElementById('s-msg');
@@ -339,25 +369,37 @@ async function create(btn){const name=document.getElementById('s-name').value.tr
   try{let code='';for(let k=0;k<5;k++){code=newCode();const s=await fs.collection('rooms').doc(code).get();if(!s.exists)break}
     const d={host:UID,han,scene:0,created:Date.now(),at:firebase.firestore.FieldValue.serverTimestamp()};OPT.forEach((_,i)=>d['o'+i]=blankOpt());
     await fs.collection('rooms').doc(code).set(d);
-    await enter({code,name,role:'host'})}
+    await enter({code,name,role:'host',col:PICK})}
   catch(e){m.textContent='部屋をつくれませんでした。通信を確かめて、もう一度お試しください。';m.className='msg err';btn.disabled=false}}
 async function join(btn){const name=document.getElementById('s-name').value.trim(),code=document.getElementById('s-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),m=document.getElementById('s-msg');
   if(!name||code.length!==6){m.textContent='名前と6文字のコードを入れてください。';m.className='msg err';return}
   btn.disabled=true;m.textContent='部屋を探しています…';m.className='msg';
   try{const s=await fs.collection('rooms').doc(code).get();
     if(!s.exists){m.textContent='そのコードの部屋は見つかりません。ホストにコードを確かめてください。';m.className='msg err';btn.disabled=false;return}
-    await enter({code,name,role:'guest'})}
+    const ms=await fs.collection('rooms').doc(code).collection('members').get(),t=ms.docs.find(d=>d.id!==UID&&d.data().col===PICK);
+    if(t){m.textContent=`その色は${t.data().name}さんが使っています。ほかの色を選んでください。`;m.className='msg err';btn.disabled=false;return}
+    await enter({code,name,role:'guest',col:PICK})}
   catch(e){m.textContent='部屋に入れませんでした。通信を確かめて、もう一度お試しください。';m.className='msg err';btn.disabled=false}}
 async function enter(s){SESS=s;try{localStorage.setItem(SKEY,JSON.stringify(SESS))}catch(e){}
-  await roomRef().collection('members').doc(UID).set({name:s.name,role:s.role,at:Date.now()});
+  await roomRef().collection('members').doc(UID).set({name:s.name,role:s.role,col:s.col||COLS[0][1],at:Date.now()});
   listen();home()}
 function leave(){flushAll();unsub.forEach(f=>f());unsub=[];SESS=null;ROOM=null;MARKS=[];MEMBERS=[];ME=blankMe();try{localStorage.removeItem(SKEY)}catch(e){}start()}
 function listen(){unsub.forEach(f=>f());unsub=[];
   unsub.push(roomRef().onSnapshot(s=>{if(!s.exists){toast('部屋が見つかりません。');return leave()}ROOM=s.data();syncRoom()},()=>toast('部屋の読み込みに失敗しました。')));
-  unsub.push(roomRef().collection('marks').onSnapshot(q=>{MARKS=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));if(VIEW==='q2'){paint();evidence();if(SEL&&SEL.id&&!MARKS.some(m=>m.id===SEL.id)){SEL=null;renderSel()}}}));
-  unsub.push(roomRef().collection('members').onSnapshot(q=>{MEMBERS=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));memUi()}));
-  fs.collection('users').doc(UID).get().then(s=>{if(s.exists){const d=s.data();if(d.code===SESS.code||!d.code)ME=Object.assign(blankMe(),d,{marks:d.marks||[]})}if(VIEW==='q1')q1()}).catch(()=>{})}
-function memUi(){document.querySelectorAll('.mem').forEach(u=>u.innerHTML=MEMBERS.map(m=>`<li class="${m.id===UID?'me':''}">${esc(m.name)}${m.role==='host'?'（ホスト）':''}</li>`).join(''))}
+  unsub.push(mref().onSnapshot(q=>{MARKS=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));
+    if(VIEW==='q1'||VIEW==='q2'){paint();evidence();if(SEL&&SEL.id&&!MARKS.some(m=>m.id===SEL.id)){SEL=null;renderSel()}else if(SEL&&SEL.id){const m=MARKS.find(x=>x.id===SEL.id);if(m.to!==SEL.to){SEL.to=m.to;renderSel()}}}}));
+  unsub.push(roomRef().collection('members').onSnapshot(q=>{MEMBERS=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));
+    const me=MEMBERS.find(m=>m.id===UID);
+    if(me&&!me.col){const c=(COLS.find(([,c])=>!MEMBERS.some(m=>m.col===c))||COLS[0])[1];setCol(c)}else if(me&&me.col!==SESS.col){SESS.col=me.col;saveSess()}
+    memUi();if(VIEW==='q1'||VIEW==='q2'){paint();evidence();const h=document.getElementById('how');if(h)h.innerHTML=howText()}}));
+  fs.collection('users').doc(UID).get().then(s=>{if(s.exists){const d=s.data();if(d.code===SESS.code||!d.code)ME=Object.assign(blankMe(),d,{marks:d.marks||[]})}
+    /* 以前の版で自分だけに保存していた問1の線を、部屋に移す */
+    if(ME.marks.length){const bt=fs.batch();ME.marks.forEach(m=>{const d=Object.assign({},m,{to:'q1',by:SESS.name,uid:UID,col:myCol(),at:Date.now()});delete d.id;bt.set(mref().doc(),d)});ME.marks=[];bt.commit().then(saveMe).catch(()=>{})}
+    if(VIEW==='q1')q1()}).catch(()=>{})}
+const saveSess=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SESS))}catch(e){}};
+function setCol(c){SESS.col=c;PICK=c;saveSess();roomRef().collection('members').doc(UID).set({col:c},{merge:true}).catch(()=>toast('色を保存できませんでした。'))}
+function memUi(){document.querySelectorAll('.mem').forEach(u=>u.innerHTML=MEMBERS.map(m=>`<li class="${m.id===UID?'me':''}"><span class="dot" style="--c:${m.col||COLS[0][1]}"></span>${esc(m.name)}${m.role==='host'?'（ホスト）':''}</li>`).join(''));
+  const cp=document.getElementById('h-col');if(cp)cp.innerHTML=colPick(myCol(),MEMBERS.filter(m=>m.id!==UID),'mycol')}
 
 /* ---------- ホーム ---------- */
 const han=()=>ROOM&&ROOM.han?`第${ROOM.han}班`:'';
@@ -366,7 +408,8 @@ function home(){VIEW='home';PEND=null;
   app.innerHTML=`<h1>三人の筆者で、選択肢問題をつくる</h1>
   <div class="sheet pad roomhd"><div><span class="hint" style="display:block;margin:0">${esc(han())}の部屋のコード</span><span class="code">${esc(SESS.code)}</span></div>
    <div><p style="margin:0">${esc(SESS.name)}さん（${SESS.role==='host'?'ホスト':'ゲスト'}）</p><span class="live">班のメンバー：</span><ul class="mem"></ul>
-   <p class="hint" style="margin:8px 0 0">${SESS.role==='host'?'このコードを班のメンバーに伝えてください。':'ホストと同じ部屋に入っています。'}問2は班の全員で同時に書き込めます。</p></div></div>
+   <p class="hint" style="margin:8px 0 0">${SESS.role==='host'?'このコードを班のメンバーに伝えてください。':'ホストと同じ部屋に入っています。'}問2は班の全員で同時に書き込めます。</p>
+   <span class="live">自分の線の色：</span><div class="colp" id="h-col" style="margin-top:4px"></div></div></div>
   <ul class="src3" style="margin-top:14px">${SRC.map(s=>`<li class="${body(s.k)?'':'no'}">${s.no}　${esc((TX[s.k]&&TX[s.k].title)||s.def)}${body(s.k)?'':'（未登録）'}</li>`).join('')}</ul>
   <div class="cards">
    <button class="card" data-act="go" data-v="q1"><span class="n">問1　一人で</span><b>三人の筆者は、問0に何と答えるか</b><span>「${Q0}」に三人が投票するとしたら？ 根拠に線を引いて答えよう。</span><span class="st" id="st-q1">${q1n} / 3人 記入済み</span></button>
@@ -379,14 +422,19 @@ function pdfBox(){return`<div class="sheet pad" style="margin-top:16px"><h2>PDF�
   <p class="hint">「問題用紙（配付用）」は解き合いで配る一枚で、答えは載りません。「模範解答」は、答えと作問者の意図（根拠にした本文つき）をまとめたものです。</p>
   <div class="row"><button class="main" data-act="pdf" data-k="sheet">問題用紙（配付用）</button><button class="main" style="background:var(--ink);color:var(--bg)" data-act="pdf" data-k="all">模範解答</button></div><p class="msg" id="p-msg"></p></div>`}
 function shell(title,work){app.innerHTML=`<div class="bar"><button class="ghost" data-act="go" data-v="home">← もどる</button><span class="ttl">${title}</span><span class="live">${esc(han())}　コード <b style="color:var(--shu)">${esc(SESS.code)}</b></span></div><div class="play"><div class="q" id="work">${work}</div><div class="rd" id="rd"></div></div>`;reader()}
-function evList(list){if(!list.length)return'<li class="none">まだ線を引いていません。</li>';
-  return list.map(m=>{const ok=locate(m);return`<li style="--c:${mcol(m)}" class="${ok?'':'warn'}"><span>「${esc(clip(m.q,90))}」<small>${SK[m.src].no} ${SK[m.src].n}${m.by?'・'+esc(m.by):''}${ok?'':'・本文が変わったため位置が見つかりません'}</small></span><button data-act="rm" data-id="${esc(m.id)}" aria-label="この線を消す">×</button></li>`}).join('')}
+/* mode: q1=自分の問1の線 / opt=選択肢に割り当てた線 / un=まだ割り当てていない線 */
+function evList(list,mode='q1',empty='まだ線を引いていません。'){if(!list.length)return`<li class="none">${empty}</li>`;
+  return list.map(m=>{const ok=locate(m),id=esc(m.id);
+    const btn=mode==='opt'?`<button data-act="unasg" data-id="${id}" aria-label="この選択肢から外す" title="この選択肢から外す">×</button>`:`<button data-act="rm" data-id="${id}" aria-label="この線を消す" title="この線を消す">×</button>`;
+    const as=mode==='un'?`<span class="asg">${OPT.map((o,i)=>`<button data-act="asg" data-id="${id}" data-i="${i}">${o}</button>`).join('')}</span>`:'';
+    return`<li style="--c:${mcol(m)}" class="${ok?'':'warn'}"><span>「${esc(clip(m.q,90))}」<small>${SK[m.src].no} ${SK[m.src].n}${who(m)?'・'+esc(who(m)):''}${ok?'':'・本文が変わったため位置が見つかりません'}</small>${as}</span>${btn}</li>`}).join('')}
 
 /* ---------- 問1（一人ひとり） ---------- */
-function q1(){VIEW='q1';TGT='q1';PEND=null;
+function q1(){VIEW='q1';PEND=null;
   shell('問1　三人の筆者は、問0に何と答えるか',`
-  <div class="box"><p class="mondai">「${Q0}」</p><p class="hint" style="margin:10px 0 0">曽我さんと内田さんは、貧困について直接は書いていません。本文の考え方から「この筆者ならこう答えるはずだ」と推測しよう。根拠になる部分に、本文に<b>線</b>を引こう。問1は自分だけの答えです。</p></div>
-  ${SRC.map(s=>{const a=ME.q1[s.k];return`<div class="box" style="--c:var(--mura)"><div class="bh"><span class="nm">${s.n}</span><button class="drawbtn" data-act="src" data-k="${s.k}">${s.no}を開く</button></div>
+  <div class="box stick"><p class="mondai">問0「${Q0}」</p></div>
+  <div class="box"><p class="hint" style="margin:0">三人の筆者は、問0に何と答えるだろう。曽我さんと内田さんは、貧困について直接は書いていません。本文の考え方から「この筆者ならこう答えるはずだ」と推測しよう。根拠になる部分に、本文で<b>線</b>を引こう。答えは自分だけのものです（線は班の全員に見えます）。</p></div>
+  ${SRC.map(s=>{const a=ME.q1[s.k];return`<div class="box"><div class="bh"><span class="nm">${s.n}</span><button class="drawbtn" data-act="src" data-k="${s.k}">${s.no}を開く</button></div>
    <div class="seg">${['そう思う','そう思わない'].map(v=>`<button class="${a.ans===v?'on':''}" data-act="q1ans" data-k="${s.k}" data-v="${v}">${v}</button>`).join('')}</div>
    <div class="sub"><span>根拠（${s.no}に引いた線）</span></div><ul class="ev" id="ev-${s.k}"></ul>
    <div class="sub"><span>理由（本文の言葉を一つ以上使って）</span><span class="cnt" id="c-${s.k}">${a.why.length}字</span></div>
@@ -394,22 +442,23 @@ function q1(){VIEW='q1';TGT='q1';PEND=null;
   evidence()}
 
 /* ---------- 問2（班で同時編集） ---------- */
-function q2(){VIEW='q2';PEND=null;if(TGT==='q1')TGT=0;const sc=ROOM&&ROOM.scene||0;
+function q2(){VIEW='q2';PEND=null;const sc=ROOM&&ROOM.scene||0;
   shell('問2　場面から選択肢問題をつくろう',`
   <div class="box"><div class="prof">
    <label class="f">担当の場面<select class="t" id="f-scene"><option value="0">選ぶ</option>${SCENES.map((_,i)=>`<option value="${i+1}"${sc===i+1?' selected':''}>場面${i+1}</option>`).join('')}</select></label>
    <div><span class="live">いっしょに書いている人：</span><ul class="mem"></ul></div></div>
-   <p class="scene" id="scene">${sc?esc(SCENES[sc-1]):'担当の場面を選ぶと、ここに表示されます。'}</p>
    <div class="row" style="margin-top:12px"><button class="ghost" data-act="ex">作例を見る</button><button class="ghost" data-act="tips">引っかけの工夫とダミーの型</button></div></div>
-  <div class="box"><p class="mondai" id="mondai">${esc(mondai(sc))}</p></div>
-  ${OPT.map((_,i)=>{const o=opt(i);return`<div class="box${TGT===i?' act':''}" style="--c:${OC[i]}" id="op-${i}">
-   <div class="bh"><span class="lbl">${OPT[i]}</span><span class="nm"></span><button class="drawbtn" data-act="tgt" data-i="${i}">${OPT[i]}の根拠に線を引く</button></div>
+  <div class="box stick"><p class="scene" id="scene">${sc?esc(SCENES[sc-1]):'担当の場面を選ぶと、ここに表示されます。'}</p><p class="mondai" id="mondai">${esc(mondai(sc))}</p></div>
+  <div class="box"><div class="bh"><span class="nm">まだどの選択肢の根拠か決めていない線</span></div>
+   <p class="hint">本文に線を引いたら、ここで（または本文の線をタップして）ア〜エのどの根拠かを選ぼう。</p><ul class="ev" id="evu"></ul></div>
+  ${OPT.map((_,i)=>{const o=opt(i);return`<div class="box" style="--c:${OC[i]}" id="op-${i}">
+   <div class="bh"><span class="lbl">${OPT[i]}</span><span class="nm"></span></div>
    <div class="sub"><span>選択肢（100字以内）</span><span class="cnt${o.t.length>100?' over':''}" id="oc-${i}">${o.t.length} / 100字</span></div>
    <textarea class="t" rows="3" data-f="ot" data-i="${i}" placeholder="三人のうち誰かの考え、またはダミー">${esc(o.t)}</textarea>
    <div class="sub"><span>答え</span></div>
    <div class="seg" id="wh-${i}">${whoSeg(i)}</div>
    <div id="ty-${i}">${typeSeg(i)}</div>
-   <div class="sub"><span>根拠にした本文（${OPT[i]}の色で引いた線）</span></div><ul class="ev" id="evo-${i}"></ul>
+   <div class="sub"><span>根拠にした本文（${OPT[i]}の根拠に選んだ線）</span></div><ul class="ev" id="evo-${i}"></ul>
    <div class="sub"><span>作問者の意図</span></div>
    <textarea class="t" rows="3" data-f="intent" data-i="${i}" placeholder="${intentPh(o)}">${esc(o.intent)}</textarea></div>`}).join('')}
   <div class="box"><h2>チェックしよう</h2><ul class="chk" id="chk"></ul></div>
@@ -434,8 +483,9 @@ function syncRoom(){
     const ia=document.querySelector(`textarea[data-f=intent][data-i="${i}"]`);if(ia)ia.placeholder=intentPh(o)});
   check()}
 function evidence(){
-  if(VIEW==='q1')SRC.forEach(s=>{const u=document.getElementById('ev-'+s.k);if(u)u.innerHTML=evList(ME.marks.filter(m=>m.src===s.k))});
-  if(VIEW==='q2'){OPT.forEach((_,i)=>{const u=document.getElementById('evo-'+i);if(u)u.innerHTML=evList(MARKS.filter(m=>m.to===i))});check()}}
+  if(VIEW==='q1')SRC.forEach(s=>{const u=document.getElementById('ev-'+s.k);if(u)u.innerHTML=evList(MARKS.filter(m=>isQ1(m)&&m.uid===UID&&m.src===s.k),'q1')});
+  if(VIEW==='q2'){OPT.forEach((_,i)=>{const u=document.getElementById('evo-'+i);if(u)u.innerHTML=evList(MARKS.filter(m=>m.to===i),'opt','まだありません。本文の線をタップして選ぼう。')});
+    const u=document.getElementById('evu');if(u)u.innerHTML=evList(MARKS.filter(m=>m.to==null),'un','ありません。');check()}}
 function chkItems(){const O=OPT.map((_,i)=>opt(i)),items=[];
   items.push([!!(ROOM&&ROOM.scene),'担当の場面を選んだ']);
   items.push([O.every(o=>o.t.trim()&&o.t.length<=100),'四つの選択肢が、どれも100字以内で書けている',O.some(o=>o.t.length>100)]);
@@ -493,8 +543,10 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   else if(a==='create')create(el);else if(a==='join')join(el);else if(a==='leave')leave();
   else if(a==='src'){RS=el.dataset.k;reader();if(innerWidth<=920)document.getElementById('rd').scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='vert'){VERT=!VERT;try{localStorage.setItem(VKEY,VERT?'1':'0')}catch(e){}reader()}
-  else if(a==='tgt'){TGT=i;document.querySelectorAll('[id^=op-]').forEach((b,k)=>b.classList.toggle('act',k===i));document.querySelectorAll('.chip').forEach((b,k)=>b.classList.toggle('on',k===i));const hw=document.getElementById('how');if(hw)hw.innerHTML=howText();SEL=null;paint();renderSel();if(el.classList.contains('drawbtn')&&innerWidth<=920)document.getElementById('rd').scrollIntoView({behavior:'smooth',block:'start'})}
-  else if(a==='rm'){removeMark(el.dataset.id);SEL=null;renderSel()}
+  else if(a==='rm'){removeMark(el.dataset.id);SEL=null;renderSel();toast('線を消しました')}
+  else if(a==='asg')assign(el.dataset.id,i);else if(a==='unasg')assign(el.dataset.id,null);
+  else if(a==='pick'){PICK=el.dataset.c;document.querySelectorAll('#s-col button').forEach(b=>b.classList.toggle('on',b===el))}
+  else if(a==='mycol'){setCol(el.dataset.c);document.querySelectorAll('#h-col button').forEach(b=>b.classList.toggle('on',b===el))}
   else if(a==='close')closeM();
   else if(a==='q1ans'){ME.q1[el.dataset.k].ans=el.dataset.v;saveMe();el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))}
   else if(a==='who'){const o=opt(i),v=el.dataset.v;ROOM['o'+i]=Object.assign(o,{who:v,type:v==='ダミー'?o.type:''});put(`o${i}.who`,v,0);if(v!=='ダミー')put(`o${i}.type`,'',0);syncRoom()}
