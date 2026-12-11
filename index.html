@@ -177,11 +177,11 @@ let fb=null,auth=null,fs=null;
 try{fb=firebase.initializeApp(CFG);auth=firebase.auth();fs=firebase.firestore()}catch(e){}
 
 /* ---------- 固定データ ---------- */
-const SRC=[{k:'yuasa',n:'湯浅',no:'資料①',def:'湯浅誠「貧困は自己責任なのか」'},{k:'soga',n:'曽我',no:'資料②',def:'曽我亨「自助努力を否定する社会」'},{k:'uchida',n:'内田',no:'資料③',def:'内田樹「解説『第三の共同体』について」'}];
+const SRC=[{k:'yuasa',n:'湯浅',no:'文章①',def:'湯浅誠「貧困は自己責任なのか」'},{k:'uchida',n:'内田',no:'文章②',def:'内田樹「解説『第三の共同体』について」'},{k:'soga',n:'曽我',no:'文章③',def:'曽我亨「自助努力を否定する社会」'}];
 const SK=Object.fromEntries(SRC.map(s=>[s.k,s]));
 const OPT=['ア','イ','ウ','エ'],OC=['var(--shu)','var(--ai)','var(--midori)','var(--kin)'],Q1C='var(--mura)';
 const COLS=[['きいろ','#ffd400'],['ピンク','#ff6fa8'],['みずいろ','#38b6ff'],['みどり','#4cc76a'],['オレンジ','#ff9a2e'],['むらさき','#b48cff'],['あか','#ff5a4e'],['ちゃいろ','#b98455']];
-const WHO=['湯浅','曽我','内田','ダミー'],WK={湯浅:'yuasa',曽我:'soga',内田:'uchida'};
+const WHO=['湯浅','内田','曽我','ダミー'],WK={湯浅:'yuasa',曽我:'soga',内田:'uchida'};
 const TYPES=[['言い過ぎ','本文の主張を極端にする'],['主張の逆','本文と反対のことを言う'],['本文にない','本文で触れていない内容を入れる'],['混ぜ合わせ','二人の筆者の主張を、一つの文にくっつける']];
 const Q0='生活が苦しくなるのは、本人の努力不足によるところが大きい';
 const SCENES=['若者5人で家賃を割り勘しているシェアハウスで、一人が病気で働けなくなった。残りの4人は「払えないなら出て行ってもらうしかない」と話している。',
@@ -194,7 +194,7 @@ const SCENES=['若者5人で家賃を割り勘しているシェアハウスで�
 '病気の治療費をクラウドファンディングで集めている人に、「人に頼るな」というコメントがついた。',
 '豪雨で家を失った人のうち、保険に入っていなかった人について、「備えなかったのは自己責任だ」という声が上がった。',
 '団地で一人暮らしの高齢者の見守り活動を始めようとしたら、「家族がいるはずだから、家族の責任だ」という反対が出た。'];
-const mondai=n=>`次のア〜エは、場面（${n||'　'}）について、湯浅・曽我・内田の三人の筆者が述べそうな考えである。それぞれ誰の考えか答えなさい。なお、ア〜エの中には、三人の誰の考えにも当てはまらないものが一つある。`;
+const mondai=n=>`次のア〜エは、場面（${n||'　'}）について、湯浅・内田・曽我の三人の筆者が述べそうな考えである。それぞれ誰の考えか答えなさい。なお、ア〜エの中には、三人の誰の考えにも当てはまらないものが一つある。`;
 const EX={scene:'失業したKさんは、友人からお金を借りて生活をつないだ。それを知った知人は「人に借りるなんて情けない。自分で何とかすべきだった」と言った。',
 opts:[['今すぐにお返しができない人を助けるのは当然のことだ。Kさんの姿は、いつか同じ立場に立つかもしれない自分の姿でもあり、借りたことを責めるのは、助け合いを損得でしか見ていないからだ。','内田','「反対給付」を「お返し」、「等価交換」を「損得」に言い換えた。「贈与」「共同体」はあえて使わず、内田さんだと気づきにくくした。'],
 ['〝溜め〟を持たない人は何も選べないのだから、借りたお金は返さなくてもよく、助けた側が負担を引き受けるべきだ。','ダミー','型は「言い過ぎ」。湯浅さんのキーワード「〝溜め〟」をわざと入れて、湯浅さんの考えに見せかけた。でも湯浅さんは「返さなくてよい」「助けた側が負担すべきだ」とまでは言っていない。'],
@@ -507,7 +507,7 @@ function q1(){VIEW='q1';PEND=null;
   SRC.forEach(s=>{const a=rq1(s.k),b=ME.q1&&ME.q1[s.k];if(!b)return;if(!a.ans&&b.ans)setQ1(s.k,'ans',b.ans,0);if(!a.why.trim()&&b.why&&b.why.trim())setQ1(s.k,'why',b.why,0)});
   shell('問1　三人の筆者は、問0に何と答えるか',`
   <div class="box stick"><p class="mondai">問0「${Q0}」</p></div>
-  <div class="box"><p class="hint" style="margin:0">三人の筆者は、問0に何と答えるだろう。曽我さんと内田さんは、貧困について直接は書いていません。本文の考え方から「この筆者ならこう答えるはずだ」と推測しよう。根拠になる部分に、本文で<b>線</b>を引こう。問1は<b>班で一つの答え</b>をつくります。それぞれの筆者の担当者が中心になって書き、ほかの人も意見を出そう。</p></div>
+  <div class="box"><p class="hint" style="margin:0">三人の筆者は、問0に何と答えるだろう。内田さんと曽我さんは、貧困について直接は書いていません。本文の考え方から「この筆者ならこう答えるはずだ」と推測しよう。根拠になる部分に、本文で<b>線</b>を引こう。問1は<b>班で一つの答え</b>をつくります。それぞれの筆者の担当者が中心になって書き、ほかの人も意見を出そう。</p></div>
   ${SRC.map(s=>{const a=rq1(s.k);return`<div class="box"><div class="bh"><span class="nm">${s.n}</span><button class="drawbtn" data-act="src" data-k="${s.k}">${s.no}を開く</button></div>
    <div class="seg" id="qa-${s.k}">${q1Seg(s.k)}</div>
    <div class="sub"><span>根拠（${s.no}に班で引いた線）</span></div><ul class="ev" id="ev-${s.k}"></ul>
@@ -565,12 +565,12 @@ function evidence(){
 function chkItems(){const O=OPT.map((_,i)=>opt(i)),items=[];
   items.push([!!(ROOM&&ROOM.scene),'担当の場面を選んだ']);
   items.push([O.every(o=>o.t.trim()&&o.t.length<=100),'四つの選択肢が、どれも100字以内で書けている',O.some(o=>o.t.length>100)]);
-  const ws=O.map(o=>o.who);items.push([WHO.every(w=>ws.filter(x=>x===w).length===1),'答えが「湯浅・曽我・内田・ダミー」一つずつになっている',ws.every(Boolean)&&!WHO.every(w=>ws.includes(w))]);
+  const ws=O.map(o=>o.who);items.push([WHO.every(w=>ws.filter(x=>x===w).length===1),'答えが「湯浅・内田・曽我・ダミー」一つずつになっている',ws.every(Boolean)&&!WHO.every(w=>ws.includes(w))]);
   const evOk=O.every((o,i)=>o.who==='ダミー'||!o.who?true:MARKS.some(m=>m.to===i&&m.src===WK[o.who]));
   items.push([O.every(o=>o.who)&&evOk,'正解の三つの選択肢には、その筆者の本文に根拠の線がある']);
   const d=O.find(o=>o.who==='ダミー');items.push([!!(d&&d.type),'ダミーの型を選んだ']);
   items.push([O.every(o=>o.intent.trim()),'作問者の意図が四つとも書けている']);
-  items.push([ws.every(Boolean)&&ws.join()!=='湯浅,曽我,内田,ダミー','選択肢の順番が、筆者の順番（湯浅→曽我→内田）のままになっていない',ws.join()==='湯浅,曽我,内田,ダミー']);
+  items.push([ws.every(Boolean)&&ws.join()!=='湯浅,内田,曽我,ダミー','選択肢の順番が、筆者の順番（湯浅→内田→曽我）のままになっていない',ws.join()==='湯浅,内田,曽我,ダミー']);
   return items}
 function check(){const ul=document.getElementById('chk');if(!ul)return;
   ul.innerHTML=chkItems().map(([ok,t,ng])=>`<li class="${ok?'ok':ng?'ng':''}">${t}</li>`).join('')}
@@ -660,7 +660,7 @@ async function makePdf(kind,btn){
   btn.disabled=true;say('PDFを作成しています…');
   try{
     const O=OPT.map((_,i)=>opt(i)),H=han()||'班未記入',names=MEMBERS.map(m=>m.name).join('・');
-    const all=JSON.stringify(O)+JSON.stringify(ME)+names+SESS.name+SCENES.join('')+mondai(sc)+'読み比べ選択肢問題作問者の意図解答と解説根拠にした本文資料問題用紙提出班場面答えダミーの型理由三人の筆者は問に何と答えるかいちばん根っこから否定しているのは誰解答欄湯浅曽我内田そう思うそう思わない未記入作成0123456789';
+    const all=JSON.stringify(O)+JSON.stringify(ME)+names+SESS.name+SCENES.join('')+mondai(sc)+'読み比べ選択肢問題作問者の意図解答と解説根拠にした本文文章問題用紙提出班場面答えダミーの型理由三人の筆者は問に何と答えるかいちばん根っこから否定しているのは誰解答欄湯浅曽我内田そう思うそう思わない未記入作成0123456789';
     const [{jsPDF}]=await Promise.all([loadJsPDF(),Promise.all([document.fonts.load(`500 26px ${FM}`,all),document.fonts.load(`800 40px ${FM}`,all),document.fonts.load(`500 20px ${FG}`,all),document.fonts.load(`700 22px ${FG}`,all)]).catch(()=>{})]);
     const pages=[];let x,y;
     const np=()=>{const c=document.createElement('canvas');c.width=PW;c.height=PH;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);x.textBaseline='top';x.textAlign='left';pages.push(c);y=96};
