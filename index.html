@@ -216,12 +216,15 @@ const roomRef=()=>fs.collection('rooms').doc(SESS.code);
 
 /* 部屋への書き込み（項目ごと・少し待ってから） */
 const pend={},timers={};
-function put(path,val,delay=500){pend[path]=val;clearTimeout(timers[path]);timers[path]=setTimeout(()=>flushOne(path),delay)}
+/* 入力が2秒止まったら保存（欄を離れたとき・画面を閉じるときはすぐ保存） */
+const SAVE_MS=2000;
+function put(path,val,delay=SAVE_MS){pend[path]=val;clearTimeout(timers[path]);timers[path]=setTimeout(()=>flushOne(path),delay)}
 function flushOne(path){if(!(path in pend)||!SESS)return;const v=pend[path];delete pend[path];
   roomRef().update({[path]:v,at:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>toast('保存できませんでした。通信を確かめてください。'))}
 function flushAll(){Object.keys(pend).forEach(flushOne)}
 /* 自分の問1（本人だけ） */
-let meT=0;function saveMe(){clearTimeout(meT);meT=setTimeout(()=>{if(UID)fs.collection('users').doc(UID).set(JSON.parse(JSON.stringify(Object.assign({},ME,{name:SESS?SESS.name:'',code:SESS?SESS.code:'',at:Date.now()})))).catch(()=>{})},700)}
+let meT=0,meP=false;function saveMe(now){clearTimeout(meT);meP=true;meT=setTimeout(()=>{meP=false;if(UID)fs.collection('users').doc(UID).set(JSON.parse(JSON.stringify(Object.assign({},ME,{name:SESS?SESS.name:'',code:SESS?SESS.code:'',at:Date.now()})))).catch(()=>{})},now?0:SAVE_MS)}
+const flushMe=()=>{if(meP)saveMe(true)}
 
 /* ---------- 傍線（なぞって引く） ---------- */
 const body=k=>(TX[k]&&TX[k].body)||'';
@@ -601,7 +604,7 @@ function tipsModal(){modal(`<h3>引っかけの工夫</h3>
   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="main" data-act="close">閉じる</button></div>`)}
 
 /* ---------- 操作 ---------- */
-function go(v){flushAll();SEL=null;renderSel();({home,q1,q2}[v]||home)();window.scrollTo(0,0)}
+function go(v){flushAll();flushMe();SEL=null;renderSel();({home,q1,q2}[v]||home)();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act,i=+el.dataset.i;
   if(a==='go')go(el.dataset.v);
@@ -626,7 +629,9 @@ document.addEventListener('input',e=>{const t=e.target,f=t.dataset&&t.dataset.f;
   else if(f==='ot'||f==='intent'){const i=+t.dataset.i,k=f==='ot'?'t':'intent';ROOM['o'+i]=Object.assign(opt(i),{[k]:t.value});put(`o${i}.${k}`,t.value);
     if(f==='ot'){const c=document.getElementById('oc-'+i);c.textContent=t.value.length+' / 100字';c.classList.toggle('over',t.value.length>100)}check()}});
 document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&(t.dataset.f==='ot'||t.dataset.f==='intent')){const k=`o${t.dataset.i}.${t.dataset.f==='ot'?'t':'intent'}`;if(k in pend){clearTimeout(timers[k]);flushOne(k)}}});
-window.addEventListener('pagehide',flushAll);
+document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.f==='q1why')flushMe()});
+window.addEventListener('pagehide',()=>{flushAll();flushMe()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flushAll();flushMe()}});
 
 /* コピー＆ペーストは生徒の入力欄では使えない（本文の登録画面は可） */
 let toT=0;function toast(t){let d=document.getElementById('toast');if(!d){d=document.createElement('div');d.id='toast';d.className='toast';document.body.appendChild(d)}d.textContent=t;d.classList.add('show');clearTimeout(toT);toT=setTimeout(()=>d.classList.remove('show'),2400)}
