@@ -361,10 +361,13 @@ function start(msg=''){VIEW='start';if(SESS&&SESS.col)PICK=SESS.col;
    :`<label class="f">部屋のコード（6文字）<input class="t" id="s-code" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="例：K7QH2M" style="letter-spacing:.2em;text-transform:uppercase"></label>`}</div>
    <div class="sub" style="margin-top:14px"><span>自分の線の色${ROLE==='guest'?'（コードを入れると、班の人がもう使っている色は選べなくなります）':''}</span></div><div class="colp" id="s-col">${colPick(PICK,[],'pick')}</div>
    <div class="row" style="margin-top:14px"><button class="main" data-act="${ROLE==='host'?'create':'join'}" ${UID?'':'disabled'}>${ROLE==='host'?'部屋をつくる':'部屋に入る'}</button>${UID?'':'<span class="hint" style="margin:0">接続しています…</span>'}</div>
-   <p class="msg ${msg?'err':''}" id="s-msg">${esc(msg)}</p></div>`}
+   <p class="msg ${msg?'err':''}" id="s-msg">${esc(msg)}</p></div>
+  <div class="sheet pad" style="margin-top:16px"><h2>保存したデータから続ける</h2>
+   <p class="hint">前の授業で「データを保存」したファイルがあれば、ここで読み込むと、同じ部屋に入って問1・問2の書き込みや線を元に戻せます。</p>
+   <button class="ghost" data-act="loadfile">保存データを読み込む</button></div>`}
 const colPick=(cur,taken,act)=>COLS.map(([n,c])=>{const t=taken.find(x=>x.col===c);return`<button style="--c:${c}" class="${cur===c?'on':''}" data-act="${act}" data-c="${c}" title="${n}${t?'（'+esc(t.name)+'さんが使用中）':''}" aria-label="${n}"${t?' disabled':''}></button>`}).join('');
 /* ゲスト：コードを入れたら、その部屋で使われている色を選べなくする */
-let TAKEN=[];
+let TAKEN=[],LOCKME=false;
 async function guestCols(code){TAKEN=[];
   if(code.length===6&&fs){try{const q=await fs.collection('rooms').doc(code).collection('members').get();TAKEN=q.docs.filter(d=>d.id!==UID).map(d=>({name:d.data().name,col:d.data().col}))}catch(e){}}
   if(TAKEN.some(t=>t.col===PICK)){const f=COLS.find(([,c])=>!TAKEN.some(t=>t.col===c));if(f)PICK=f[1]}
@@ -402,7 +405,7 @@ function listen(){unsub.forEach(f=>f());unsub=[];
     const clash=me&&me.col&&MEMBERS.some(m=>m.id!==UID&&m.col===me.col&&(m.at||0)<(me.at||0));
     if(me&&(!me.col||clash)){const c=(COLS.find(([,c])=>!MEMBERS.some(m=>m.id!==UID&&m.col===c))||COLS[0])[1];setCol(c);if(clash)toast('同じ色の人がいたので、線の色を変えました')}else if(me&&me.col!==SESS.col){SESS.col=me.col;saveSess()}
     memUi();if(VIEW==='q1'||VIEW==='q2'){paint();evidence();const h=document.getElementById('how');if(h)h.innerHTML=howText()}}));
-  fs.collection('users').doc(UID).get().then(s=>{if(s.exists){const d=s.data();if(d.code===SESS.code||!d.code)ME=Object.assign(blankMe(),d,{marks:d.marks||[]})}
+  fs.collection('users').doc(UID).get().then(s=>{if(LOCKME)return;if(s.exists){const d=s.data();if(d.code===SESS.code||!d.code)ME=Object.assign(blankMe(),d,{marks:d.marks||[]})}
     /* 以前の版で自分だけに保存していた問1の線を、部屋に移す */
     if(ME.marks.length){const bt=fs.batch();ME.marks.forEach(m=>{const d=Object.assign({},m,{to:'q1',by:SESS.name,uid:UID,col:myCol(),at:Date.now()});delete d.id;bt.set(mref().doc(),d)});ME.marks=[];bt.commit().then(saveMe).catch(()=>{})}
     if(VIEW==='q1')q1()}).catch(()=>{})}
@@ -410,6 +413,56 @@ const saveSess=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SESS))}catch(e)
 function setCol(c){SESS.col=c;PICK=c;saveSess();roomRef().collection('members').doc(UID).set({col:c},{merge:true}).catch(()=>toast('色を保存できませんでした。'))}
 function memUi(){document.querySelectorAll('.mem').forEach(u=>u.innerHTML=MEMBERS.map(m=>`<li class="${m.id===UID?'me':''}"><span class="dot" style="--c:${m.col||COLS[0][1]}"></span>${esc(m.name)}${m.role==='host'?'（ホスト）':''}</li>`).join(''));
   const cp=document.getElementById('h-col');if(cp)cp.innerHTML=colPick(myCol(),MEMBERS.filter(m=>m.id!==UID),'mycol')}
+
+/* ---------- 保存データ（ダウンロード／読み込み） ---------- */
+function backup(){flushAll();
+  const room={scene:ROOM&&ROOM.scene||0,han:ROOM&&ROOM.han||''};OPT.forEach((_,i)=>room['o'+i]=opt(i));
+  const data={app:'yomikurabe',v:1,savedAt:new Date().toISOString(),uid:UID,sess:{code:SESS.code,name:SESS.name,role:SESS.role,col:myCol()},
+    q1:JSON.parse(JSON.stringify(ME.q1)),room,marks:MARKS.map(m=>{const d=Object.assign({},m);delete d.id;return d})};
+  const d=new Date(),ymd=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`;
+  const fname=`読み比べ_${han()||'班'}_${SESS.name}_${ymd}.json`.replace(/[\\/:*?"<>|\s]+/g,'_');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download=fname;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  const m=document.getElementById('b-msg');if(m){m.textContent=`「${fname}」を保存しました。ダウンロードフォルダに入っています。`;m.className='msg ok'}}
+function pickFile(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
+  i.onchange=async()=>{const f=i.files[0];if(!f)return;let d=null;try{d=JSON.parse(await f.text())}catch(e){}
+    if(!d||d.app!=='yomikurabe'||!d.sess||!d.sess.code){toast('このアプリの保存データではないようです。');return}
+    restore(d)};i.click()}
+const same=(a,b)=>a.src===b.src&&a.s===b.s&&a.e===b.e&&a.q===b.q;
+async function restore(d){
+  const say=t=>{const m=document.getElementById('b-msg')||document.getElementById('s-msg');if(m){m.textContent=t;m.className='msg'}toast(t)};
+  say('保存データを読み込んでいます…');
+  try{
+    /* 1. 部屋に入る（別の部屋にいたら、保存した部屋に移る） */
+    const code=d.sess.code,rs=await fs.collection('rooms').doc(code).get();
+    if(!rs.exists){say('保存データの部屋が見つかりません。');return}
+    if(!SESS||SESS.code!==code){if(SESS){unsub.forEach(f=>f());unsub=[]}
+      const ms=await fs.collection('rooms').doc(code).collection('members').get();
+      let col=d.sess.col;if(ms.docs.some(x=>x.id!==UID&&x.data().col===col)){const f=COLS.find(([,c])=>!ms.docs.some(x=>x.id!==UID&&x.data().col===c));col=f?f[1]:col}
+      PICK=col;await enter({code,name:d.sess.name,role:d.sess.role||'guest',col})}
+    LOCKME=true;const us=await fs.collection('users').doc(UID).get();
+    if(us.exists){const x=us.data();if(x.code===code||!x.code)ME=Object.assign(blankMe(),x,{marks:[]})}
+    const R=rs.data();let n1=0,n2=0,n3=0;
+    /* 2. 問1：いま空いている欄だけ、保存データで埋める */
+    SRC.forEach(s=>{const a=ME.q1[s.k],b=d.q1&&d.q1[s.k];if(!b)return;
+      if(!a.ans&&b.ans){a.ans=b.ans;n1++}if(!a.why.trim()&&b.why){a.why=b.why;n1++}});
+    await fs.collection('users').doc(UID).set(JSON.parse(JSON.stringify(Object.assign({},ME,{name:SESS.name,code,at:Date.now()}))));LOCKME=false;
+    /* 3. 問2：部屋の欄が空いているところだけ戻す（班の人がもう書いた内容は消さない） */
+    const up={};const rm=d.room||{};
+    if(!R.scene&&rm.scene)up.scene=rm.scene;
+    OPT.forEach((_,i)=>{const cur=Object.assign(blankOpt(),R['o'+i]||{}),old=rm['o'+i]||{};
+      ['t','who','type','intent'].forEach(k=>{if(!String(cur[k]||'').trim()&&old[k]){up[`o${i}.${k}`]=old[k];n2++}})});
+    if(Object.keys(up).length){up.at=firebase.firestore.FieldValue.serverTimestamp();await roomRef().update(up)}
+    /* 4. 線：部屋にない線を戻す。自分の線は今のアカウントに付け替える */
+    const cur=(await mref().get()).docs.map(x=>Object.assign({id:x.id},x.data()));
+    const bt=fs.batch();
+    (d.marks||[]).forEach(m=>{const mineOld=m.uid&&m.uid===d.uid,want=Object.assign({},m,mineOld?{uid:UID,by:SESS.name,col:myCol()}:{});
+      const ex=cur.find(c=>same(c,m)&&(m.to==='q1'?c.to==='q1'&&(c.uid===m.uid||c.uid===UID):c.to!=='q1'));
+      if(!ex){bt.set(mref().doc(),want);n3++}
+      else if(mineOld&&ex.uid===d.uid&&d.uid!==UID){bt.set(mref().doc(),Object.assign({},want,{to:ex.to}));bt.delete(mref().doc(ex.id));n3++}});
+    if(n3)await bt.commit();
+    home();say(`読み込みました（問1：${n1}か所、問2：${n2}か所、線：${n3}本を元に戻しました）。`)}
+  catch(e){LOCKME=false;say('読み込めませんでした。通信を確かめて、もう一度お試しください。')}}
 
 /* ---------- ホーム ---------- */
 const han=()=>ROOM&&ROOM.han?`第${ROOM.han}班`:'';
@@ -426,6 +479,9 @@ function home(){VIEW='home';PEND=null;
    <button class="card" data-act="go" data-v="q2"><span class="n">問2　班で</span><b>場面から選択肢問題をつくろう</b><span>担当の場面について、三人の考え＋ダミーの四択と、作問者の意図をつくる。</span><span class="st" id="st-q2">${ROOM&&ROOM.scene?`場面${ROOM.scene}・`:''}選択肢 ${q2n} / 4 完成</span></button>
   </div>
   ${pdfBox()}
+  <div class="sheet pad" style="margin-top:16px"><h2>データの保存</h2>
+   <p class="hint">書き込みは自動で保存されますが、ログインし直したり別の端末を使ったりすると、問1の答えが見えなくなることがあります。授業の終わりに「データを保存」でファイルをダウンロードしておき、消えていたら「保存データを読み込む」で元に戻しましょう。</p>
+   <div class="row"><button class="main" data-act="savefile">データを保存（ダウンロード）</button><button class="ghost" data-act="loadfile">保存データを読み込む</button></div><p class="msg" id="b-msg"></p></div>
   <p style="margin-top:18px"><button class="ghost" data-act="leave">この部屋を出る</button></p>`;
   memUi()}
 function pdfBox(){return`<div class="sheet pad" style="margin-top:16px"><h2>PDFにする</h2>
@@ -563,7 +619,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   else if(a==='type'){ROOM['o'+i]=Object.assign(opt(i),{type:el.dataset.v});put(`o${i}.type`,el.dataset.v,0);syncRoom()}
   else if(a==='ex')exModal();else if(a==='tips')tipsModal();
   else if(a==='glogin')glogin();else if(a==='savetx')saveTexts(el);
-  else if(a==='pdf')makePdf(el.dataset.k,el)});
+  else if(a==='pdf')makePdf(el.dataset.k,el);
+  else if(a==='savefile')backup();else if(a==='loadfile'){if(!UID){toast('接続しています。少し待ってからもう一度押してください。');return}pickFile()}});
 document.addEventListener('input',e=>{const t=e.target,f=t.dataset&&t.dataset.f;if(!f)return;
   if(f==='q1why'){ME.q1[t.dataset.k].why=t.value;document.getElementById('c-'+t.dataset.k).textContent=t.value.length+'字';saveMe()}
   else if(f==='ot'||f==='intent'){const i=+t.dataset.i,k=f==='ot'?'t':'intent';ROOM['o'+i]=Object.assign(opt(i),{[k]:t.value});put(`o${i}.${k}`,t.value);
